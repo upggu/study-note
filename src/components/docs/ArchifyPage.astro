@@ -1,0 +1,78 @@
+---
+import { withBase } from '../../utils/site-path.mjs';
+
+// 같은 사이트에서 제공하는 Archify Explainer HTML을 덱 본문으로 표시한다.
+interface Props {
+  src: string;
+  title: string;
+}
+
+const { src, title } = Astro.props;
+const url = withBase(src, import.meta.env.BASE_URL);
+---
+
+<archify-page>
+  <iframe src={url} title={title} allowfullscreen></iframe>
+  <a href={url} target="_blank" rel="noopener">독립 문서로 열기</a>
+</archify-page>
+
+<style>
+  archify-page, iframe { display: block; width: 100%; }
+  iframe { height: 70vh; border: 0; }
+</style>
+
+<script>
+  class ArchifyPage extends HTMLElement {
+    connectedCallback() {
+      const frame = this.querySelector('iframe')!;
+      let resize: ResizeObserver | undefined;
+
+      function syncTheme() {
+        const theme = document.documentElement.dataset.theme;
+        if (theme === 'dark' || theme === 'light') {
+          frame.contentDocument?.querySelector<HTMLButtonElement>(`[data-theme-choice="${theme}"]`)?.click();
+        }
+      }
+
+      function attach() {
+        resize?.disconnect();
+        const doc = frame.contentDocument;
+        if (!doc?.querySelector('.shell > .masthead')) return;
+
+        // 독립 문서에는 원래 도구 모음을 남기고, 덱 안에서는 헤더와 제목을 한 번만 표시한다.
+        const style = doc.createElement('style');
+        style.textContent = `
+          body { display: flow-root }
+          .shell > .masthead, body .archify-update-notice { display: none }
+        `;
+        doc.head.append(style);
+        syncTheme();
+
+        // 문서 루트 높이에는 iframe 자체의 높이가 포함된다. body를 재야 폭 변경 후 다시 줄어든다.
+        const fit = () => { frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height) + 'px'; };
+        resize = new ResizeObserver(fit);
+        resize.observe(doc.body);
+        fit();
+      }
+
+      const theme = new MutationObserver(syncTheme);
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      frame.addEventListener('load', attach);
+      if (frame.contentDocument?.readyState === 'complete') attach();
+
+      this.cleanup = () => {
+        resize?.disconnect();
+        theme.disconnect();
+        frame.removeEventListener('load', attach);
+      };
+    }
+
+    private cleanup?: () => void;
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get('archify-page')) customElements.define('archify-page', ArchifyPage);
+</script>
