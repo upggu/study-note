@@ -17,6 +17,7 @@ const url = withBase(src, import.meta.env.BASE_URL);
 </archify-page>
 
 <style>
+  :global(main:has(archify-page)) { --sl-content-width: 100%; }
   archify-page, iframe { display: block; width: 100%; }
   iframe { height: 70vh; border: 0; }
 </style>
@@ -43,6 +44,7 @@ const url = withBase(src, import.meta.env.BASE_URL);
         const style = doc.createElement('style');
         style.textContent = `
           body { display: flow-root }
+          body > .shell { width: auto; margin-inline: 0.5rem }
           .shell > .masthead, body .archify-update-notice { display: none }
         `;
         doc.head.append(style);
