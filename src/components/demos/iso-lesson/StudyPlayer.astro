@@ -1,0 +1,224 @@
+---
+type PlaybackStep = { id: string; title: string; ordinal: number; visible: string[]; link: string; from: string; to: string; value: string; arrival: string; type?: string; target?: string; questions?: Record<string, string>; before?: Record<string, string>; after?: Record<string, string> };
+interface Props { perspectiveNames?: Record<string, string>; id: string; initialStep: string; steps: PlaybackStep[]; total: number; lessonSteps?: { id: string; title: string; summary?: string; addressExamples?: { label: string; url: string }[]; staticTargets?: string[]; staticQuestions?: Record<string, string>; phases: string[] }[] }
+const { id, initialStep, steps, total, lessonSteps, perspectiveNames = {} } = Astro.props;
+const initial = steps.find(step => step.id === initialStep)!;
+const actors = Object.entries(perspectiveNames);
+function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
+  return ('①②③④⑤⑥⑦⑧⑨⑩'[step.ordinal - 1] ?? String(step.ordinal)) + ' ' + step.title;
+}
+---
+<study-diagram id={id} data-initial={initialStep}>
+  {lessonSteps ? <div class="lesson" data-perspectives={actors.length > 0 || undefined}>
+    <nav class="outline" aria-label="학습 단계">
+      <span data-position></span>
+      <ol>{lessonSteps.map((step, index) => <li>
+        <a class="step-item" aria-label={step.title} href={'#' + id + '-' + step.id} data-select={step.id}>
+          <span class="step-number">{index + 1}</span><span>{step.title}</span>
+        </a>
+      </li>)}</ol>
+    </nav>
+    <div class="stage">
+      <div hidden data-controls class="transport">
+        <button type="button" data-map-zoom aria-pressed="false">확대</button>
+        <button type="button" data-action="toggle">재생</button>
+        <button type="button" data-action="replay">다시 보기</button>
+      </div>
+      <div class="map" data-map title="더블 클릭으로 확대 · 확대 후 드래그로 이동"><slot /></div>
+    {actors.length > 0 && <aside class="perspectives" aria-label="참여자별 현재 상태">
+      <h2>지금 각자가 아는 것</h2>
+      <dl>{actors.map(([actor, name]) => <div data-actor={actor} hidden={initial.questions && !Object.hasOwn(initial.questions, actor)}>
+        <dt>{name}</dt><dd data-question hidden={!initial.questions?.[actor]}>{initial.questions?.[actor]}</dd>
+        <dd data-knowledge={actor}>{initial.before?.[actor]}</dd>
+      </div>)}</dl>
+    </aside>}
+    </div>
+    <div class="details"><div class="notes">
+      {lessonSteps.map((lesson, index) => lesson.summary && <section data-summary={lesson.id} hidden={lesson.id !== initialStep}>
+        <h2>{numberedTitle({ ordinal: index + 1, title: lesson.title })}</h2>
+        <p>{lesson.summary}</p>
+        {!!lesson.addressExamples?.length && <div class="address-examples">
+          <h3>주소 예시</h3>
+          <dl>{lesson.addressExamples.map(({ label, url }) => <div><dt>{label}</dt><dd><code>{url}</code></dd></div>)}</dl>
+        </div>}
+        {!lesson.staticTargets && <ol class="transfers">{lesson.phases.map(phase => {
+          const event = steps.find(step => step.id === phase)!;
+          return event.type === 'transfer' && <li><strong>{event.from} → {event.to}</strong><span>{event.value}</span></li>;
+        })}</ol>}
+      </section>)}
+      <div aria-live="polite" aria-atomic="true">
+        {lessonSteps.flatMap((lesson, index) => lesson.phases.map((phase, i) => {
+          const step = steps.find(s => s.id === phase)!;
+          return <section id={id + '-' + step.id} data-step={step.id} data-group={lesson.id} data-title={lesson.title} data-event={step.type} data-target={step.target} data-link={step.link}
+            data-has-summary={lesson.summary ? true : undefined} data-static-targets={JSON.stringify(lesson.staticTargets)}
+            data-questions={JSON.stringify(lesson.staticQuestions ?? step.questions)} data-before={actors.length ? JSON.stringify(step.before) : undefined} data-after={actors.length ? JSON.stringify(step.after) : undefined}
+            data-visible={JSON.stringify(step.visible)} data-position={total + '단계 중 ' + (index + 1) + '단계'}>
+            {i === 0 && <h2>{numberedTitle({ ordinal: index + 1, title: lesson.title })}</h2>}
+            <div data-message>{step.from}{step.to && ' → ' + step.to}{step.value && <><span class="sr-only"> · </span><b>{step.value}</b></>}</div>
+            {step.arrival && <p data-arrival>{step.arrival}</p>}
+          </section>;
+        }))}
+      </div>
+    </div>
+
+    </div>
+  </div> : <Fragment><div data-home>
+  <div data-scene>
+  <nav hidden data-controls aria-label="구조도 단계 선택">
+    {steps.map(step => <a href={'#' + id + '-' + step.id} data-select={step.id}>{numberedTitle(step)}</a>)}
+  </nav>
+  <div class="drawing">
+    <button hidden data-controls data-open type="button" aria-haspopup="dialog" aria-label="구조도 크게 보기"><span>⤢ 크게 보기</span></button>
+    <slot />
+  </div>
+  <div aria-live="polite">
+    {steps.map(step => <section id={id + '-' + step.id} data-step={step.id}
+      data-visible={JSON.stringify(step.visible)}>
+      <strong>{step.ordinal} / {total} · {step.title}</strong>
+      <div data-message>{step.from} → {step.to} · {step.value}</div>
+      <p>{step.arrival}</p>
+    </section>)}
+  </div>
+  <div hidden data-controls class="playback">
+    <button type="button" data-action="prev">이전</button>
+    <button type="button" data-action="next">다음</button>
+    <button type="button" data-action="replay">다시 보기</button>
+  </div>
+  </div>
+  </div>
+  <dialog aria-label="구조도 크게 보기">
+    <div class="tools">
+      <button type="button" data-zoom="out" aria-label="축소">−</button>
+      <output data-scale aria-label="확대 배율">100%</output>
+      <button type="button" data-zoom="in" aria-label="확대">+</button>
+      <button type="button" data-fit>전체 보기</button>
+      <button type="button" data-close>닫기</button>
+    </div>
+    <div data-expanded></div>
+  </dialog></Fragment>}
+</study-diagram>
+
+<style>
+  study-diagram { display: block; container-type: inline-size; margin-block: 1rem; }
+  study-diagram [hidden] { display: none; }
+  nav, .playback { display: flex; flex-wrap: wrap; gap: .4rem; }
+  nav a, button { margin: 0; border: 1px solid var(--sl-color-gray-4); border-radius: .4rem;
+    padding: .35rem .7rem; color: var(--sl-color-white); background: var(--sl-color-bg);
+    font: inherit; text-decoration: none; cursor: pointer; }
+  nav a[aria-current="step"] { border-color: var(--sl-color-text-accent); font-weight: 700; box-shadow: inset 0 -2px var(--sl-color-text-accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .drawing { position: relative; overflow: hidden; background: #f6f9f8; border-radius: .6rem; }
+  .drawing :global(svg) { display: block; width: 100%; height: auto; }
+  section { margin-block: .75rem; }
+  section div, section p { margin-top: .2rem; }
+
+  .outline { display: block; grid-area: outline; }
+  .outline [data-position] { display: block; text-align: end; }
+  .outline [data-position], .outline p { font-size: .75rem; color: #526663; }
+  .outline p { margin: .4rem 0 0; }
+  .outline ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    list-style: none; padding: 0; margin: .6rem 0 0; }
+  .outline li { position: relative; text-align: center; }
+  .outline li::before { content: ""; position: absolute; inset: .75rem 0 auto; height: 1px; background: #a5b9b2; }
+  .outline li:first-child::before { left: 50%; }
+  .outline li:last-child::before { right: 50%; }
+  .outline .step-item { position: relative; display: flex; flex-direction: column; align-items: center;
+    gap: .2rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; font-size: .75rem; line-height: 1.4; }
+  .step-number { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; background: var(--sl-color-bg);
+    border: 1px solid #91aaa0; border-radius: 50%; font-variant-numeric: tabular-nums; }
+  .outline li > span { color: #566967; }
+  .outline a[aria-current=step] { color: #075b52; box-shadow: none; }
+  .outline [aria-current=step] .step-number { background: #075b52; border-color: #075b52; color: white; }
+  .outline a:hover .step-number { outline: 2px solid #a9c8bd; }
+  .lesson { display: grid; gap: 1.25rem; grid-template-areas: "outline" "stage" "notes"; }
+  .stage, .notes { min-width: 0; border: 1px solid #bacdc8; border-radius: .75rem; }
+  .stage { grid-area: stage; display: flex; flex-direction: column; background: #f0f6f2; }
+  .stage :global(svg) { width: 100%; height: auto; display: block; margin-block: auto; }
+  .map { margin-block: auto; touch-action: manipulation; cursor: zoom-in; user-select: none; }
+  .map[data-zoomed] { touch-action: none; cursor: grab; }
+  .map[data-zoomed]:active { cursor: grabbing; }
+  .transport { display: flex; justify-content: flex-end; gap: .4rem; padding: .6rem; }
+  .notes { display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; }
+  .notes section { margin: 0; }
+  .notes section:not([hidden]) + section:not([hidden]) { margin-top: .75rem; border-top: 1px solid #bacdc8; padding-top: .75rem; }
+  .notes h2 { margin: 0 0 .6rem; font-size: 1.3rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .notes b { display: block; color: #00665d; }
+  .notes p { line-height: 1.55; min-height: 3.1em; }
+  .notes [data-arrival][aria-hidden=true] { visibility: hidden; }
+  .lesson { height: 100%; gap: .6rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "outline" "stage" "details"; }
+  .stage { min-height: 0; }
+  .map { flex: 1; min-height: 0; position: relative; margin: 0; }
+  .map :global(svg) { position: absolute; inset: 0; height: 100%; }
+  .details { grid-area: details; min-height: 0; min-width: 0; display: grid; align-content: start; gap: .5rem; overflow: auto; }
+  .notes, .perspectives { padding: .7rem .9rem; }
+  .notes p { min-height: 0; margin-bottom: 0; }
+  .perspectives { border: 1px solid #abcac1; border-radius: .75rem; background: #f3f8f5; }
+  .perspectives h2 { font-size: 1rem; margin: 0 0 .4rem; }
+  .address-examples { margin-top: .85rem; }
+  .address-examples h3 { margin: 0; font-size: 1rem; }
+  .address-examples dl { margin: .4rem 0 0; }
+  .address-examples dl > div + div { margin-top: .55rem; }
+  .address-examples dd { margin: 0; overflow-wrap: anywhere; }
+  .address-examples code { font-size: .9em; }
+  .notes [data-has-summary] { display: none; }
+  .transfers { padding-inline-start: 1.5rem; margin-bottom: .35rem; }
+  .transfers li + li { margin-top: .6rem; }
+  .transfers span { display: block; }
+  .stage .perspectives { flex: none; max-height: 34%; overflow: auto; margin: .4rem; font-size: .88rem; line-height: 1.4; background: var(--sl-color-bg); }
+  .stage .perspectives dl { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+  .perspectives dl { display: grid; gap: .55rem; margin: 0; }
+  .perspectives dt { color: #00665d; font-size: .84rem; font-weight: 700; }
+  .perspectives [data-question] { font-weight: 600; }
+  .perspectives dd { margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lesson[data-perspectives] [data-completed] [data-message] { display: none; }
+  }
+  .lesson[data-perspectives] .notes section:not([hidden]) + section:not([hidden]) { border: 0; padding: 0; margin: 0; }
+  @container (min-width: 42rem) {
+    .lesson { grid-template-columns: minmax(0, 1fr) clamp(16rem, 32cqw, 26rem);
+      grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "outline outline" "stage details"; }
+  }
+  @container (max-width: 41.99rem) {
+    .details { max-height: 49dvh; font-size: .88rem; line-height: 1.38; }
+    .stage .perspectives dl { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+    .outline .step-item { min-height: 1.6rem; }
+    .outline .step-item span:last-child { display: none; }
+    .outline ol { margin-top: .15rem; }
+    .notes h2 { font-size: 1rem; margin: 0 0 .3rem; }
+    .transport { padding: .25rem; }
+    .transport button { font-size: .85rem; }
+  }
+  @media (max-height: 32rem) and (min-width: 46rem) {
+    .lesson[data-perspectives] { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .lesson[data-perspectives] .details { font-size: .85rem; line-height: 1.4; }
+    .notes h2, .perspectives h2 { font-size: .95rem; }
+    .outline .step-item span:last-child { display: none; }
+    .outline .step-item { min-height: 1.5rem; }
+    .outline ol { margin-top: .1rem; }
+    .notes, .perspectives { padding: .55rem; }
+    .transport { padding: .2rem; }
+  }
+  [data-open] { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; background: transparent; border: 0; cursor: zoom-in; }
+  [data-open]:focus-visible { outline-offset: -4px; }
+  [data-open] span { position: absolute; top: .4rem; right: .4rem; border-radius: .35rem; padding: .1rem .45rem; font-size: .8rem; background: var(--sl-color-bg); }
+  dialog { width: min(96vw, 90rem); max-width: 96vw; height: 92dvh; max-height: 96dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); border: 1px solid var(--sl-color-gray-4); border-radius: .8rem; background: var(--sl-color-bg); color: var(--sl-color-text); overscroll-behavior: contain; }
+  dialog[open], dialog [data-scene] { display: flex; flex-direction: column; gap: .55rem; }
+  dialog::backdrop { background: rgb(0 0 0 / .65); }
+  .tools { display: flex; align-items: center; gap: .4rem; }
+  .tools > *, dialog [data-scene] > *, dialog [data-expanded] { margin: 0; }
+  .tools [data-close] { margin-left: auto; }
+  [data-scale] { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+  dialog [data-expanded] { flex: 1; min-height: 0; }
+  dialog [data-scene] { min-height: 100%; height: 100%; }
+  dialog .drawing { flex: 1 0 7rem; touch-action: none; cursor: grab; user-select: none; }
+  dialog .drawing:active { cursor: grabbing; }
+  dialog .drawing :global(svg) { width: 100%; height: 100%; position: absolute; inset: 0; }
+  dialog [data-open] { display: none; }
+  :global(html:has(study-diagram dialog[open])) { overflow: hidden; }
+</style>
+
+<script>
+  import { StudyDiagramElement } from './study-diagram/controller';
+  if (!customElements.get('study-diagram')) customElements.define('study-diagram', StudyDiagramElement);
+</script>

@@ -358,3 +358,13 @@ props는 `src/components/docs/DeckMap.astro` 머리 주석에 있다.
 - 제목에 `<Badge>`를 붙일 때 공백 없이 쓴다. 공백이 있으면 앵커 slug 끝에 `-`가 붙는다.
 - 덱 밖 페이지만 topic plugin의 `exclude`에 추가한다.
 - 코드 펜스 언어는 하이라이터가 지원하는 이름만 쓴다. 전용 문법이 없으면 `text`를 쓴다.
+
+## 단계별 애니메이션 수업 추가
+
+배치와 재생 순서는 덱 안의 `_lessons/`에서 함께 관리한다.
+
+1. Isoflow에서 배치를 편집해 `<이름>.isoflow.json`으로 내보낸다. 같은 폴더에 `<이름>.lesson.json`을 만들고 `title`, 배치의 뷰 ID인 `view`, 재생 순서인 `steps`를 적는다.
+2. 각 단계에 고유한 `id`, 제목 `title`, 순서대로 실행할 `events`를 둔다. 노드 등장·강조는 `{"type":"reveal","target":"노드 ID"}`와 `focus`로, 전달은 `{"type":"transfer","link":"연결선 ID","label":"전달 값"}`으로 쓴다. 같은 선의 응답에는 `"direction":"reverse"`를 붙인다.
+3. 단계 설명은 `summary`, 전달 직후의 설명은 사건의 `arrival`에 쓴다. 참여자 상태를 보여줄 때는 최상위 `perspectives`에 노드별 초기 상태를 두고 사건의 `questions`와 `knowledge`로 질문과 도착 후 상태를 갱신한다.
+4. 수업 MDX에 검색할 용어와 핵심 질문을 본문에 쓰고 `tableOfContents: false`와 `src/components/docs/LessonPage.astro`에서 가져온 `<LessonPage deck="덱" scene="이름" title="재생기 설명" />`을 사용한다. 페이지를 덱 사이드바와 구성도에 등록한다.
+5. `npm run check` 후 덱 페이지에서 중간 단계 선택, 전달 방향과 도착 상태를 확인한다. 같은 장면을 독립 화면 `/playback/<덱>/<이름>/`에서 열 수 있다.

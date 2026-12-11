@@ -1,0 +1,18 @@
+---
+import { withBase } from '../../utils/site-path.mjs';
+
+// 재생기는 자신의 뷰포트에 단계 목록·그림·설명을 배치한다.
+interface Props { deck: string; scene: string; title: string }
+const { deck, scene, title } = Astro.props;
+const url = withBase(`/playback/${deck}/${scene}/`, import.meta.env.BASE_URL);
+---
+<div class="lesson-page">
+  <a href={url} target="_blank" rel="noopener">독립 화면으로 열기</a>
+  <iframe src={url} title={title}></iframe>
+</div>
+<style>
+  :global(main:has(.lesson-page)) { --sl-content-width: 100%; }
+  iframe { display: block; width: 100%; height: max(32rem, 80dvh); border: 0; }
+  :global([data-theme="dark"]) iframe { color-scheme: dark; }
+  :global([data-theme="light"]) iframe { color-scheme: light; }
+</style>

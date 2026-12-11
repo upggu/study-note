@@ -1,0 +1,27 @@
+:root {
+    --sl-color-gray-4: #a9bcb8;
+    --sl-color-white: #172f32;
+    --sl-color-bg: #fffefa;
+    --sl-color-text: #254348;
+    --sl-color-text-accent: #006d66;
+    font: 100%/1.6 system-ui, sans-serif;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  main { padding-inline: 1rem; }
+  h1 { margin: 0; line-height: 1.2; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --sl-color-gray-4: #57706d;
+      --sl-color-white: #edf4f2;
+      --sl-color-bg: #192526;
+      --sl-color-text: #dce7e5;
+      --sl-color-text-accent: #8bddd1;
+    }
+    study-diagram .stage { background: #283939; }
+    study-diagram :is(.notes b, .perspectives dt, .outline a[aria-current=step]) { color: #8bddd1; }
+    study-diagram .outline [data-position] { color: #bccfcc; }
+  }
