@@ -1,0 +1,182 @@
+---
+import { withBase } from '../utils/site-path.mjs';
+import { commonIcons } from '../components/demos/iso-lesson/study-diagram/icon-packs';
+import { groundTransform, tileSlope } from '../components/demos/iso-lesson/study-diagram/iso-tile';
+
+const base = import.meta.env.BASE_URL;
+const groups = Object.groupBy(commonIcons, icon => icon.collection);
+function projectionLabel(icons: typeof commonIcons) {
+  if (icons.every(icon => icon.isIsometric)) return '입체 아이콘';
+  if (icons.every(icon => !icon.isIsometric)) return '바닥에 투영';
+  return '입체 아이콘과 평면 아이콘';
+}
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex" />
+  <title>아이콘 모음 · 학습 구조도</title>
+</head>
+<body data-pagefind-ignore>
+  <main>
+    <header>
+      <a href={base}>← 학습 노트</a>
+      <a href={withBase('/icons.json', base)} download="icons.json">전체 JSON 다운로드 ↓</a>
+    </header>
+    <h1>아이콘 모음</h1>
+    <p>장면에 넣을 아이콘을 선택하고 Isoflow JSON의 <code>icons</code> 배열로 가져가세요.</p>
+    <div class="toolbar">
+      <input type="search" placeholder="이름이나 ID 검색" aria-label="이름이나 ID 검색"/>
+      <label><input type="checkbox" id="original"/> 원본으로 보기</label>
+      <button id="reset" disabled>선택 해제</button>
+      <button id="export" class="primary" disabled>선택한 JSON 보기 <span>0</span></button>
+    </div>
+    <nav aria-label="아이콘 팩">
+      {['전체', ...Object.keys(groups)].map((name,i) =>
+        <button aria-pressed={i === 0 ? 'true' : 'false'} data-pack={i ? name : ''}>{name}
+          <small>{i ? groups[name]!.length : commonIcons.length}</small>
+        </button>)}
+    </nav>
+    <p id="empty" hidden>검색 결과가 없습니다. 다른 검색어나 아이콘 팩을 선택하세요.</p>
+    {Object.entries(groups).map(([pack, icons]) => (
+      <section data-group={pack}>
+        <h2>{pack}<small>{projectionLabel(icons!)}</small></h2>
+        <div class="grid">
+          {icons!.map(icon => (
+            <button class="card" data-icon={JSON.stringify(icon)} aria-pressed="false">
+              <svg viewBox="-86 -66 172 122" aria-hidden="true">
+                <path d={`M-68 0 0 ${-68*tileSlope} 68 0 0 ${68*tileSlope}Z`} fill="#eef4fc" stroke="#d8e5f8" />
+                <image href={withBase(icon.url, base)} x="-52" y={icon.isIsometric ? -63 : -52} width="104" height="104"
+                  transform={icon.isIsometric ? undefined : groundTransform} />
+              </svg>
+              <strong>{icon.name}</strong>
+              <code>{icon.id}</code>
+            </button>
+          ))}
+        </div>
+      </section>
+    ))}
+    <dialog aria-labelledby="title">
+      <h2 id="title">선택한 아이콘</h2>
+      <p>아래 배열을 장면 JSON의 <code>icons</code> 값으로 사용하세요.</p>
+      <textarea readonly aria-label="선택한 아이콘 JSON" spellcheck="false"></textarea>
+      <p role="status"></p>
+      <form method="dialog">
+        <button>닫기</button>
+        <button type="button" class="primary" id="copy">JSON 복사</button>
+      </form>
+    </dialog>
+  </main>
+  <script>
+    const search = document.querySelector<HTMLInputElement>('input[type=search]')!;
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-pack]');
+    const groups = document.querySelectorAll<HTMLElement>('[data-group]');
+    const cards = [...document.querySelectorAll<HTMLButtonElement>('.card')];
+    const reset = document.querySelector<HTMLButtonElement>('#reset')!;
+    const show = document.querySelector<HTMLButtonElement>('#export')!;
+    const modal = document.querySelector('dialog')!;
+    const json = modal.querySelector('textarea')!;
+    const status = modal.querySelector('[role=status]')!;
+    let pack = '';
+
+    function filter() {
+      const query = search.value.trim().toLowerCase();
+      for (const card of cards) card.hidden = !card.dataset.icon!.toLowerCase().includes(query);
+      for (const group of groups) {
+        group.hidden = (!!pack && group.dataset.group !== pack) || !group.querySelector('.card:not([hidden])');
+      }
+      document.getElementById('empty')!.hidden = !!document.querySelector('[data-group]:not([hidden])');
+    }
+    search.addEventListener('input', filter);
+    for (const tab of tabs) tab.onclick = () => {
+      pack = tab.dataset.pack!;
+      for (const t of tabs) t.ariaPressed = String(t === tab);
+      filter();
+    };
+    const initialPack = location.hash.slice(1).toLowerCase();
+    for (const tab of tabs) {
+      if (tab.dataset.pack?.toLowerCase() === initialPack) tab.click();
+    }
+    const selected = () => cards.filter(card => card.ariaPressed === 'true');
+    function update() {
+      const count = selected().length;
+      show.querySelector('span')!.textContent = String(count);
+      show.disabled = reset.disabled = !count;
+    }
+    for (const card of cards) card.onclick = () => {
+      card.ariaPressed = String(card.ariaPressed !== 'true');
+      update();
+    };
+    reset.onclick = () => {
+      for (const card of selected()) card.ariaPressed = 'false';
+      update();
+    };
+    show.onclick = () => {
+      json.value = JSON.stringify(selected().map(card => JSON.parse(card.dataset.icon!)), null, 2);
+      status.textContent = '';
+      modal.showModal();
+    };
+    document.getElementById('copy')!.onclick = async () => {
+      // Clipboard API may be unavailable on a plain HTTP Tailscale address.
+      json.select();
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(json.value);
+        else if (!document.execCommand('copy')) throw new Error();
+        status.textContent = '복사했습니다.';
+      } catch {
+        json.select();
+        status.textContent = '선택한 텍스트를 직접 복사하세요.';
+      }
+    };
+  </script>
+</body>
+</html>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; color:#192b49; background:#f6f8fc; font:16px/1.5 system-ui,sans-serif; }
+  main { width:min(1152px,92%); margin:28px auto 80px; }
+  a { color:#275bc9; font-weight:650; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  header, nav, .toolbar, form, label { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  header { justify-content:space-between; font-size:14px; }
+  h1 { margin:32px 0 4px; font-size:clamp(28px,4vw,38px); letter-spacing:-.04em; }
+  p { color:#4a6180; margin:0 0 16px; }
+  button, input { font:inherit; color:inherit; accent-color:#2459d1; }
+  button, input[type=search] { border:1px solid #d7e1f1; background:white; border-radius:10px; padding:10px 14px; }
+  button { cursor:pointer; font-size:14px; font-weight:650; }
+  button:disabled { opacity:.55; cursor:default; }
+  button:enabled:hover { border-color:#6897ed; }
+  .primary { color:white; background:#2358d1; border-color:transparent; }
+  .primary span { margin-left:6px; }
+  .toolbar { position:sticky; top:0; z-index:1; padding:12px 0; background:#f6f8fc; }
+  input[type=search] { flex:1 1 240px; min-width:0; }
+  label { font-size:14px; gap:4px; cursor:pointer; margin-right:8px; }
+  nav { gap:6px; padding:8px 0 16px; }
+  nav button { border-radius:30px; background:transparent; padding:8px 13px; }
+  nav [aria-pressed=true] { color:white; background:#203960; }
+  small { margin-left:8px; font-size:13px; font-weight:500; }
+  h2 { font-size:21px; margin:18px 0 12px; }
+  h2 small { color:#536784; }
+  section { margin-bottom:34px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr)); gap:12px; }
+  .card { position:relative; padding:12px 8px 16px; border-radius:14px; align-content:start; overflow-wrap:anywhere; }
+  .card[aria-pressed=true] { background:#eff5ff; border-color:#2459d1; box-shadow:inset 0 0 0 1px #2459d1; }
+  .card[aria-pressed=true]::after { content:'✓'; position:absolute; top:8px; right:8px; width:22px; border-radius:50%; background:#2459d1; color:white; }
+  .card svg { display:block; width:100%; height:104px; margin-bottom:8px; }
+  .card code { display:block; margin-top:4px; font:12px/1.4 ui-monospace,monospace; color:#516484; }
+  main:has(#original:checked) svg path { display:none; }
+  main:has(#original:checked) image { transform:none; }
+  dialog { width:min(540px,92vw); padding:24px; border:0; border-radius:16px; color:inherit; }
+  dialog::backdrop { background:#10243e70; }
+  dialog h2 { margin-top:0; }
+  textarea { background:#f5f8fd; width:100%; height:40dvh; padding:12px; border:1px solid #cbd8ee; border-radius:8px; font:14px/1.5 monospace; }
+  form { justify-content:flex-end; }
+  @media(max-width:650px) {
+    .toolbar { display:grid; grid-template-columns:1fr auto auto; gap:6px; }
+    input[type=search] { grid-column:1/-1; width:100%; }
+    label, .toolbar button { font-size:13px; margin:0; }
+    .toolbar button { padding:10px 6px; }
+  }
+</style>

@@ -113,3 +113,19 @@ grep -rho '<del>[^<]*</del>' dist --include=index.html | sort -u
 ```
 
 코드 블록의 `/**`, 문법을 설명하는 예제, 의도적으로 쓴 `~~취소선~~`은 정상이다.
+
+## Isoflow 화면
+
+`npm test`는 구조도와 수업의 Node 테스트만 실행한다. `npm run check`에도 포함된다.
+예제는 `/diagram/examples/k8s-web/`, `/diagram/examples/product-query/`, `/playback/examples/product-query/`에 있다.
+`/compare/`의 비교 화면에서 구조도 두 개를 펼치면 같은 장면의 독립성을 확인할 수 있다.
+
+화면 동작을 바꿨을 때 빌드 후 `npm run preview`를 열고 실제 주소로 아래 명령을 실행한다.
+로컬 Chrome이 있으면 `CHROME_CHANNEL=chrome`을 지정한다. 기본 Chromium은 `npx playwright install chromium`으로 준비한다.
+
+```sh
+STUDY_URL=http://localhost:4321/ npm run test:browser
+```
+
+주소 끝에 슬래시를 붙이고 하위 경로까지 포함한다. 비교 화면의 SSO 재생기 삽입과 해시 이동, 상품 조회 왕복과 일시정지,
+Kubernetes 계층과 미니맵, 아이콘 선택·복사와 편집기를 확인한다. HTTP에서는 클립보드 대체 경로를 사용한다.

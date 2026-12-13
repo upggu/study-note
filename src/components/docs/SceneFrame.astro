@@ -1,0 +1,18 @@
+---
+import { withBase } from '../../utils/site-path.mjs';
+
+// 배율, SVG ID, 단계 해시와 전역 스타일은 각 iframe 안에서 관리한다.
+interface Props { mode: 'playback' | 'diagram'; deck: string; scene: string; title: string }
+const { mode, deck, scene, title } = Astro.props;
+const url = withBase(`/${mode}/${deck}/${scene}/`, import.meta.env.BASE_URL);
+---
+<div class="lesson-page" data-pagefind-ignore>
+  <a href={url} aria-label={title + " 독립 화면으로 열기"} target="_blank" rel="noopener">독립 화면으로 열기</a>
+  <iframe loading="lazy" src={url} title={title}></iframe>
+</div>
+<style>
+  :global(main:has(.lesson-page)) { --sl-content-width: 100%; }
+  iframe { display: block; width: 100%; height: max(32rem, 80dvh); border: 0; }
+  :global([data-theme="dark"]) iframe { color-scheme: dark; }
+  :global([data-theme="light"]) iframe { color-scheme: light; }
+</style>

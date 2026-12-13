@@ -1,0 +1,26 @@
+{
+  "title": "컨트롤러 매니저 내부",
+  "icons": [
+    { "id": "k8s-deploy", "name": "k8s-deploy", "url": "/isopacks/k8s-deploy.svg", "isIsometric": false },
+    { "id": "k8s-rs", "name": "k8s-rs", "url": "/isopacks/k8s-rs.svg", "isIsometric": false },
+    { "id": "k8s-ep", "name": "k8s-ep", "url": "/isopacks/k8s-ep.svg", "isIsometric": false }
+  ],
+  "colors": [],
+  "items": [
+    { "id": "deployment", "name": "Deployment", "icon": "k8s-deploy" },
+    { "id": "replicaset", "name": "ReplicaSet", "icon": "k8s-rs" },
+    { "id": "endpointslice", "name": "EndpointSlice", "icon": "k8s-ep" }
+  ],
+  "views": [
+    {
+      "id": "manager-inside",
+      "name": "컨트롤러 매니저 내부",
+      "items": [
+        { "id": "deployment", "tile": { "x": -3, "y": 3 } },
+        { "id": "replicaset", "tile": { "x": 0, "y": 0 } },
+        { "id": "endpointslice", "tile": { "x": 3, "y": -3 } }
+      ],
+      "connectors": []
+    }
+  ]
+}

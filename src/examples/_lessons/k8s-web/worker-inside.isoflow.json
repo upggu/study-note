@@ -1,0 +1,33 @@
+{
+  "title": "워커 노드 1 내부",
+  "icons": [
+    { "id": "k8s-svc", "name": "k8s-svc", "url": "/isopacks/k8s-svc.svg", "isIsometric": false },
+    { "id": "k8s-pod", "name": "k8s-pod", "url": "/isopacks/k8s-pod.svg", "isIsometric": false }
+  ],
+  "colors": [
+    { "id": "request", "value": "#285FF1" }
+  ],
+  "items": [
+    { "id": "nodeport", "name": "NodePort", "icon": "k8s-svc" },
+    { "id": "web", "name": "웹 서버 Pod", "icon": "k8s-pod" }
+  ],
+  "views": [
+    {
+      "id": "worker-inside",
+      "name": "워커 노드 1 내부",
+      "items": [
+        { "id": "nodeport", "tile": { "x": 0, "y": 0 } },
+        { "id": "web", "tile": { "x": 3, "y": -3 } }
+      ],
+      "connectors": [
+        {
+          "id": "forward", "color": "request", "description": "TCP :80",
+          "anchors": [
+            { "id": "entry", "ref": { "item": "nodeport" } },
+            { "id": "endpoint", "ref": { "item": "web" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

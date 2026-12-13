@@ -16,6 +16,15 @@ npm run dev
 `http://localhost:4321`에서 확인한다. 첫 실행에는 고정 버전 D2 바이너리를 GitHub에서 내려받는다.
 D2 준비 스크립트는 macOS와 Linux의 arm64/x64를 지원한다. Windows에서는 WSL의 Linux 환경을 사용한다.
 
+## JSON으로 구조도와 학습 재생기 만들기
+
+[구조도 작성](docs/diagram-authoring.md)과 [수업 작성](docs/lesson-authoring.md)을 따라 덱의 `_lessons/`에 JSON을 추가한다.
+[아이콘 모음](http://localhost:4321/icons/)에서 SVG를 고르고 [편집기](http://localhost:4321/isoflow/)에서 배치를 확인할 수 있다.
+
+예제는 `src/examples/_lessons/`에 있다. [Kubernetes 계층 탐색](http://localhost:4321/diagram/examples/k8s-web/),
+[상품 조회](http://localhost:4321/playback/examples/product-query/), [가상 기업의 SSO](http://localhost:4321/playback/examples/keycloak-sso/)를 열어 본다.
+[비교 화면](http://localhost:4321/compare/)에서 연결선과 여러 화면을 함께 삽입한 결과를 확인한다.
+
 ## 포함된 덱
 
 | 덱 | 내용 |

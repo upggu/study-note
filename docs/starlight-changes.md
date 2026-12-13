@@ -86,7 +86,11 @@ index의 구성도는 `<DeckMap deck="…" />`가 같은 폴더의 `map`을 읽�
 
 ## 다이어그램과 이미지 확대
 
-- **관계·흐름 다이어그램은 D2다** (규칙은 [d2-authoring.md](d2-authoring.md)).
+- [Isoflow 구조도와 재생기](diagram-authoring.md)는 덱별 JSON으로 별도 정적 화면을 만든다.
+  `SceneFrame.astro`가 MDX에서 이 화면의 링크와 iframe을 제공한다. 테마는 iframe의 color-scheme으로 전달한다.
+  공통 모듈은 `src/components/demos/iso-lesson/`에 있고 빌드 시 `study-diagram/scenes.ts`가 덱별 JSON을 수집한다.
+  편집기와 비교 도구는 전용 경로에만 두며 본문 검색에서는 제외한다.
+- **기본 관계·흐름 다이어그램은 D2다** (규칙은 [d2-authoring.md](d2-authoring.md)).
   자체 integration `src/integrations/d2.mjs`가 빌드 때 SVG를 만들고 **모든 D2를 `<d2-figure>`로 감싼다.**
   정적 참조는 지연 로드 `<img>`, 링크·설명·선/노드 애니메이션은 렌더 결과로 감지해 자동 인라인으로 출력한다.
   `src/components/docs/D2Figure.astro`는 `MarkdownContent`에서 한 번 로드하는 공용 런타임이며 MDX에서 직접 쓰지 않는다.

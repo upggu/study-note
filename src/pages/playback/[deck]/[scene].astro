@@ -1,17 +1,9 @@
 ---
 import IsoLesson from '../../../components/demos/iso-lesson/IsoLesson.astro';
-import type { Lesson } from '../../../components/demos/iso-lesson/study-diagram/lesson';
+import { lessons, scenePaths } from '../../../components/demos/iso-lesson/study-diagram/scenes';
 
 export function getStaticPaths() {
-  const lessons = import.meta.glob<Lesson>('../../../content/docs/*/_lessons/*.lesson.json', { eager: true, import: 'default' });
-  const layouts = import.meta.glob('../../../content/docs/*/_lessons/*.isoflow.json', { eager: true, import: 'default' });
-  return Object.entries(lessons).map(([path, lesson]) => {
-    const [deck, , filename] = path.split('/').slice(-3);
-    const scene = filename.replace(/\.lesson\.json$/, '');
-    const model = layouts[path.replace(/\.lesson\.json$/, '.isoflow.json')];
-    if (!model) throw new Error('Missing Isoflow model for ' + path);
-    return { params: { deck, scene }, props: { lesson, model } };
-  });
+  return scenePaths(lessons);
 }
 ---
 <IsoLesson {...Astro.props} playerId={Astro.params.scene + '-playback'} />

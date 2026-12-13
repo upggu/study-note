@@ -1,0 +1,94 @@
+---
+import LessonPage from '../components/docs/LessonPage.astro';
+import DiagramPage from '../components/docs/DiagramPage.astro';
+import DiagramRenderer from '../components/demos/iso-lesson/DiagramRenderer.astro';
+import { diagrams } from '../components/demos/iso-lesson/study-diagram/scenes';
+const scenes = ['examples/product-query', 'examples/keycloak-sso', 'examples/k8s-web'];
+const sources = scenes.map(key => diagrams.get(key)!);
+const views = sources.flatMap((source, index) => source.models
+  .filter(v => v.model.views[0].connectors?.length)
+  .map(({id, model}) => ({ id, model, index })));
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex" />
+  <title>연결선 비교 · 학습 구조도</title>
+</head>
+<body data-pagefind-ignore>
+<main>
+  <h1>연결선 비교</h1>
+  <nav>{views.map(({ id, model, index }) => <a id={id} href={'#'+id} data-index={index} data-scene={scenes[index]} data-links={model.views[0].connectors?.map(c => c.id).join('　·　')}>{model.views[0].name}</a>)}</nav>
+  <div class="options">
+    <span id="links"></span>
+    <label><input id="thin" type="checkbox"/> C에서 가는 선으로 비교</label>
+    <label><input id="hide-arrow" type="checkbox"/> C에서 화살표 숨기기</label>
+  </div>
+  <section>
+    <article><h2>A　Isoflow 1.1.1 기본 화면</h2><img alt="Isoflow 기본 연결선" id="native"/></article>
+    <article><h2>B　기존 구조도 캡처</h2><img id="before" alt="변경 전 연결선" /></article>
+    <article><h2>C　Isoflow 경로를 적용한 구조도</h2>
+      {sources.map((source, i) => <div class="current" inert hidden><DiagramRenderer {source} prefix={'compare-'+i}/></div>)}
+    </article>
+  </section>
+  <p>같은 뷰를 각 화면 크기에 맞췄습니다. A와 B는 데스크톱 캡처이며 C는 현재 구조도입니다. 계층 탐색은 <a id="full">구조도에서 열기 ↗</a></p>
+  <details>
+    <summary>같은 구조도 두 개의 확대와 계층 전환 비교</summary>
+    <section>
+      {[1, 2].map(i => <article><DiagramPage deck="examples" scene="k8s-web" title={'클러스터 구성도 ' + i} /></article>)}
+    </section>
+  </details>
+  <details id="lesson">
+    <summary>단계별 재생기 삽입 예시</summary>
+    <p>가상 기업의 SSO 로그인 과정에서 브라우저가 어디로 이동하고 누가 세션을 만드는지 확인해 보세요.</p>
+    <LessonPage deck="examples" scene="keycloak-sso" title="SSO 로그인 7단계" />
+  </details>
+</main>
+<script>
+  import { withBase } from '../utils/site-path.mjs';
+  const base = import.meta.env.BASE_URL;
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+  function show() {
+    const tab = tabs.find(a => a.hash === location.hash) ?? tabs[0];
+    const id = tab.hash.slice(1);
+    for (const a of tabs) a.setAttribute('aria-current', String(a === tab));
+    document.querySelector('#links')!.textContent = tab.dataset.links!;
+    document.querySelector<HTMLImageElement>('#native')!.src = withBase('/compare/native-'+id+'.png', base);
+    document.querySelector<HTMLImageElement>('#before')!.src = withBase('/compare/'+id+'.png', base);
+    document.querySelector<HTMLAnchorElement>('#full')!.href = withBase('/diagram/'+tab.dataset.scene+'/', base);
+    document.querySelectorAll<HTMLElement>('.current').forEach((el,i) => el.hidden = i !== Number(tab.dataset.index));
+    const svg = document.querySelector<SVGSVGElement>('.current:not([hidden]) svg')!;
+    for (const g of svg.querySelectorAll<SVGGElement>('[data-view]')) {
+      g.setAttribute('aria-hidden', String(g.dataset.view !== id));
+      if (g.dataset.view !== id) continue;
+      g.removeAttribute('transform');
+      svg.setAttribute('viewBox', '0 0 '+g.dataset.width+' '+(Number(g.dataset.height)-Number(g.dataset.offset)));
+    }
+  }
+  show();
+  window.addEventListener('hashchange', show);
+</script>
+</body>
+</html>
+<style>
+  body { margin:0; color:#192b49; background:#f6f8fc; font:16px system-ui; }
+  main { width:95%; margin:2rem auto; }
+  nav,section,.options { display:flex; flex-wrap:wrap; gap:12px; }
+  summary { cursor: pointer; margin-block: 1rem; }
+  a { color:#255be5; font-weight:600; }
+  nav a { background:white; border-radius:12px; padding:10px 16px; text-decoration:none; }
+  nav a[aria-current=true] { color:white; background:#2454c9; }
+  article { flex:1 1 310px; min-width:0; background:white; border:1px solid #dbe3f0; border-radius:14px; overflow:hidden; }
+  h2 { font-size:16px; padding:0 14px; }
+  article > img, .current { width:100%; background:#f0f6f2; pointer-events:none; }
+  article > img { display:block; }
+  p, .options { color:#4c6180; }
+  .options { align-items:center; margin:18px 0; }
+  #links { flex:1 1 auto; overflow-wrap:anywhere; }
+  label { cursor:pointer; padding:5px; }
+  main:has(#thin:checked) .current :global([data-connector] > g path:first-child) { stroke-width:5.6; }
+  main:has(#thin:checked) .current :global([data-connector] > g path:last-child) { stroke-width:4; }
+  main:has(#hide-arrow:checked) .current :global([data-connector] > path) { display:none; }
+</style>

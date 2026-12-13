@@ -1,0 +1,85 @@
+---
+import DiagramRenderer from './DiagramRenderer.astro';
+import DiagramMinimap from './DiagramMinimap.astro';
+import type { loadDiagram } from './study-diagram/diagram';
+
+interface Props { source: ReturnType<typeof loadDiagram>; height?: string }
+const { source, height } = Astro.props;
+const prefix = 'diagram-' + crypto.randomUUID();
+---
+<layered-diagram>
+  <div class="tools">
+    <button type="button" data-out aria-label="축소">−</button>
+    <button type="button" data-in aria-label="확대">+</button>
+    <button type="button" data-fit>전체 보기</button>
+  </div>
+  <div data-canvas tabindex="0" style={{ height }}>
+    <DiagramRenderer {source} {prefix} />
+  </div>
+  <DiagramMinimap {prefix} config={source.diagram.minimap} />
+</layered-diagram>
+<script>
+  import { connectViewport } from './study-diagram/viewport';
+  import { connectMinimap } from './study-diagram/minimap-controller';
+  import { toggleBranch } from './study-diagram/detail-layout';
+
+  class LayeredDiagram extends HTMLElement {
+    private events?: AbortController;
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const canvas = this.querySelector<HTMLElement>('[data-canvas]')!;
+      const viewport = connectViewport(canvas, signal, canvas.style.height ? 'container' : 'page');
+      connectMinimap(this, viewport, signal);
+      this.querySelector('[data-fit]')!.addEventListener('click', viewport.fit, { signal });
+      this.querySelector('[data-in]')!.addEventListener('click', () => viewport.zoom(1.25), { signal });
+      this.querySelector('[data-out]')!.addEventListener('click', () => viewport.zoom(.8), { signal });
+
+      const map = viewport.svg;
+      const floors = [...map.querySelectorAll<SVGGElement>('[data-level]')];
+      const buttons = map.querySelectorAll<SVGGElement>('[aria-controls]');
+      const lines = map.querySelectorAll<SVGGElement>('[data-projection]');
+      let path = floors.filter(f => f.ariaHidden === 'false').map(f => f.id);
+      function toggle(selected: SVGGElement) {
+        const parent = selected.closest('[data-level]')!.id;
+        const child = selected.getAttribute('aria-controls')!;
+        path = toggleBranch(path, parent, child);
+        for (const button of buttons) button.setAttribute('aria-expanded', String(path.includes(button.getAttribute('aria-controls')!)));
+        for (const line of lines) line.setAttribute('display', path.includes(line.dataset.projection!) ? 'inline' : 'none');
+        const active = floors.filter(f => path.includes(f.id));
+        const width = Math.max(...active.map(f => Number(f.dataset.width)));
+        for (const floor of floors) {
+          floor.setAttribute('aria-hidden', String(!active.includes(floor)));
+          floor.setAttribute('transform', `translate(${(width - Number(floor.dataset.width)) / 2} ${floor.dataset.offset})`);
+        }
+        const deepest = active.at(-1)!;
+        map.viewBox.baseVal.width = width;
+        map.viewBox.baseVal.height = Number(deepest.dataset.height);
+        map.dispatchEvent(new CustomEvent('viewchange', { bubbles: true, detail: deepest.dataset.view }));
+        viewport.render();
+        const destination = deepest.id === child ? deepest : selected;
+        destination.scrollIntoView({ block: destination.getBoundingClientRect().height > viewport.screen().height ? 'start' : 'nearest', inline: 'nearest' });
+      }
+      buttons.forEach(button => {
+        button.addEventListener('click', () => toggle(button), { signal });
+        button.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (!event.repeat) toggle(button);
+          }
+        }, { signal });
+      });
+    }
+    disconnectedCallback() { this.events?.abort(); }
+  }
+  if (!customElements.get('layered-diagram')) customElements.define('layered-diagram', LayeredDiagram);
+</script>
+<style>
+  layered-diagram { display: flow-root; position: relative; overflow: clip; }
+  [data-canvas] { background: #f0f6f2; overflow: auto; touch-action: none; user-select: none; display: grid; }
+  [data-canvas] :global(svg) { margin: auto; max-width: none; }
+  [data-zoomed] { cursor: grab; }
+  .tools { display: flex; gap: 4px; justify-content: flex-end; padding: 8px 10px 0; background: #f0f6f2; }
+  button { color: #274570; border: 1px solid #d8e0ed; border-radius: 8px; font: 650 14px system-ui; background: white; min-width: 34px; height: 34px; cursor: pointer; }
+  button:hover { background: #f0f5ff; }
+</style>

@@ -11,12 +11,14 @@
     "check:content": "node --test scripts/deck-sidebar.test.mjs && node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "report:content": "node scripts/report-content-health.mjs",
-    "check": "node --test scripts/site-paths.test.mjs scripts/d2.test.mjs scripts/d2-inline.test.mjs scripts/external-links.test.mjs scripts/deck-updated-at.test.mjs && npm run check:content && astro build && npm run check:links",
+    "check": "npm test && node --test scripts/site-paths.test.mjs scripts/d2.test.mjs scripts/d2-inline.test.mjs scripts/external-links.test.mjs scripts/deck-updated-at.test.mjs && npm run check:content && astro build && npm run check:links",
     "check:base": "node scripts/check-base.mjs",
     "prebuild": "node scripts/prepare-git-history.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser/diagrams.js"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.2",
@@ -32,10 +34,12 @@
     "starlight-sidebar-topics": "^0.9.0",
     "starlight-sidebar-topics-dropdown": "^0.7.0",
     "starlight-theme-dracula": "^0.1.1",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.0",
+    "@isoflow/isopacks": "^0.0.10"
   },
   "devDependencies": {
-    "parse5": "^8.0.1"
+    "parse5": "^8.0.1",
+    "playwright": "^1.66.0"
   },
   "private": true
 }

@@ -73,6 +73,7 @@ export function checkSite({ outDir, base = '/', site }) {
 		visit(document, (node) => {
 			if (!node.tagName) return;
 			const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+			if (node.tagName === 'image' && attrs.href) checkReference(attrs.href, route);
 			if (node.tagName === 'a' && attrs.href !== undefined) checkReference(attrs.href, route, true);
 			if (['img', 'script', 'source', 'video', 'audio', 'iframe', 'input'].includes(node.tagName) && attrs.src) {
 				checkReference(attrs.src, route);

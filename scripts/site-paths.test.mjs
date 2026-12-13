@@ -98,10 +98,11 @@ test('artifact checker resolves nested base, assets, srcset, CSS, canonical and 
 	write('sitemap-0.xml', `<urlset><url><loc>${site}${base}guide/</loc></url></urlset>`);
 	assert.deepEqual(checkSite({ outDir, base, site }).issues, []);
 	write('guide/index.html', `<a href="/guide/">escaped base</a><a href="${base}#missing">anchor</a>
-		<img src="${base}missing.png"><script src="/assets/app.js"></script>`);
+		<svg><image href="/isopacks/server.svg"/></svg><img src="${base}missing.png"><script src="/assets/app.js"></script>`);
 	const issues = checkSite({ outDir, base, site }).issues.join('\n');
 	assert.match(issues, /배포 경로/);
 	assert.match(issues, /missing.png/);
+	assert.match(issues, /isopacks\/server\.svg/);
 	assert.match(issues, /anchor #missing 없음/);
 	assert.match(issues, /app.js/);
 	assert.match(issues, /anchor #한글 없음/);

@@ -359,6 +359,13 @@ props는 `src/components/docs/DeckMap.astro` 머리 주석에 있다.
 - 덱 밖 페이지만 topic plugin의 `exclude`에 추가한다.
 - 코드 펜스 언어는 하이라이터가 지원하는 이름만 쓴다. 전용 문법이 없으면 `text`를 쓴다.
 
+## Isoflow 구조도와 재생기
+
+정적인 관계와 순서는 [D2](d2-authoring.md), 아이콘 배치와 내부 계층 탐색은 [DiagramPage](diagram-authoring.md),
+요청과 응답의 이동 및 참여자 상태 변화는 [LessonPage](lesson-authoring.md)가 적합하다.
+같은 덱의 `_lessons/<장면>.isoflow.json`으로 구조도와 재생기를 함께 만들 수 있다.
+[본문 예제](diagram-authoring.md#본문에서-시작하기)와 [연결선 계산](isoflow-connectors.md)을 참고한다.
+
 ## 단계별 애니메이션 수업 추가
 
 배치와 재생 순서는 덱 안의 `_lessons/`에서 함께 관리한다.

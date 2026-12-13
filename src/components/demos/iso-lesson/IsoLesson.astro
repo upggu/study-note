@@ -1,12 +1,18 @@
 ---
+import { groundTransform, tileX, tileY } from './study-diagram/iso-tile';
+import IsoFloor from './study-diagram/IsoFloor.astro';
 import './study.css';
 import StudyPlayer from './StudyPlayer.astro';
-import { buildLayout } from './study-diagram/isoflow';
+import { buildLayout, pathData, dashArray } from './study-diagram/isoflow';
 import { compileLesson, type Lesson } from './study-diagram/lesson';
 
 interface Props { model: unknown; lesson: Lesson; playerId: string }
 const { model, lesson, playerId } = Astro.props;
 const layout = buildLayout(model, lesson.view);
+// Leave room for the projected tile and guide when a flat icon has no label offset.
+for (const node of layout.nodes) {
+  if (!node.isIsometric) node.labelHeight = Math.max(node.labelHeight, tileY + 30);
+}
 const { steps, lessonSteps, initialStep, perspectiveNames } = compileLesson(lesson, layout);
 const initial = steps.find(step => step.id === initialStep)!;
 const points = layout.routes.flatMap(r => r.points);
@@ -30,39 +36,29 @@ function speechBox(speaker: string) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <title>{lesson.title} · 학습 구조도</title>
   </head>
-  <body><main>
+  <body data-pagefind-ignore><main>
     <h1>{lesson.title}</h1>
-    <StudyPlayer {perspectiveNames} id={playerId} steps={steps} lessonSteps={lessonSteps} total={lessonSteps.length} initialStep={initialStep}>
-      <svg viewBox={bounds.join(' ')} role="img" aria-labelledby="db-title">
-        <title id="db-title">{initial.title}</title>
-        <defs>
-          <pattern id="db-floor" width="70.75" height="40.95" patternUnits="userSpaceOnUse">
-            <path d="M0 0L70.75 40.95M0 40.95L70.75 0" fill="none" stroke="#829e93" stroke-width="1" />
-          </pattern>
-          <radialGradient id="db-floor-fade">
-            <stop offset="0%" stop-color="white" stop-opacity=".78" />
-            <stop offset="60%" stop-color="white" stop-opacity=".48" />
-            <stop offset="100%" stop-color="white" stop-opacity="0" />
-          </radialGradient>
-          <mask id="db-floor-mask">
-            <rect x={left} y={stageTop} width={bounds[2]} height={bounds[3]} fill="url(#db-floor-fade)" />
-          </mask>
-        </defs>
-        <rect aria-hidden="true" x={left} y={stageTop} width={bounds[2]} height={bounds[3]}
-          fill="url(#db-floor)" mask="url(#db-floor-mask)" />
+    <StudyPlayer minimap={lesson.minimap} {perspectiveNames} id={playerId} steps={steps} lessonSteps={lessonSteps} total={lessonSteps.length} initialStep={initialStep}>
+      <svg viewBox={bounds.join(' ')} role="img" aria-labelledby={playerId + "-db-title"}>
+        <title id={playerId + "-db-title"}>{initial.title}</title>
+        <g id={playerId + "-diagram-layers"}>
+        <IsoFloor id={playerId + '-db-floor'} x={left} y={stageTop} width={bounds[2]} height={bounds[3]} />
         {layout.routes.map(r => {
           const middle = r.points[Math.floor(r.points.length / 2)];
-          return <g display={[r.from, r.to].every(id => initial.visible.includes(id)) ? undefined : 'none'} data-connection={r.id} data-ends={JSON.stringify([r.from, r.to])} data-active={r.id === initial.link || undefined}>
-            <path id={'link-' + r.id} pathLength="1" d={r.points.map((p,i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ')}
+          return <g stroke-dasharray={dashArray(r, r.points)} display={[r.from, r.to].every(id => initial.visible.includes(id)) ? undefined : 'none'} data-connection={r.id} data-ends={JSON.stringify([r.from, r.to])} data-active={r.id === initial.link || undefined}>
+            <path d={pathData(r.points)} pathLength="1" fill="none" stroke="white" stroke-opacity=".7"
+              stroke-width={r.width * 1.4} stroke-linejoin="round" stroke-linecap="round" />
+            <path id={playerId + '-link-' + r.id} pathLength="1" d={pathData(r.points)}
               fill="none" stroke={r.color} stroke-width={r.width} stroke-linejoin="round" stroke-linecap="round" />
             <text x={middle.x} y={middle.y - 13}>{r.description}</text>
           </g>;
         })}
-        {steps.map(step => <g data-route={step.id} data-receiver={step.receiver} data-target={step.target} data-event={step.type} data-sender={step.sender} data-path={step.link ? 'link-' + step.link : undefined} data-direction={step.direction}
+        {steps.map(step => <g data-route={step.id} data-receiver={step.receiver} data-target={step.target} data-event={step.type} data-sender={step.sender} data-path={step.link ? playerId + '-link-' + step.link : undefined} data-direction={step.direction}
           display={step.id === initialStep ? undefined : 'none'}>
-          {step.link && <use data-trail href={'#link-' + step.link} stroke-dasharray="1 1" stroke-dashoffset="1" opacity=".75" />}
+          {step.link && <use data-trail href={'#' + playerId + '-link-' + step.link} stroke-dasharray="1 1" stroke-dashoffset="1" opacity=".75" />}
           {step.arrowTransform && <polygon points="-9,-8 10,0 -9,8" transform={step.arrowTransform}
             fill={step.color} stroke="white" stroke-width="2" stroke-linejoin="round" />}
           {step.type === 'transfer' && (step.direction === 'reverse'
@@ -75,11 +71,15 @@ function speechBox(speaker: string) {
         </g>)}
         {layout.nodes.map(node => <line data-node-guide data-ends={JSON.stringify([node.id])}
           display={initial.visible.includes(node.id) ? undefined : 'none'}
-          x1={node.point.x} x2={node.point.x} y1={node.point.y - node.labelHeight + 8} y2={node.point.y}
+          x1={node.point.x} x2={node.point.x} y1={node.point.y - node.labelHeight + 8} y2={node.point.y - (node.isIsometric ? 0 : tileY)}
           stroke="#62777a" stroke-dasharray="2 4" />)}
         {layout.nodes.map(node => <g data-node={node.id} display={initial.visible.includes(node.id) ? undefined : 'none'} transform={`translate(${node.point.x} ${node.point.y})`}>
-          <ellipse data-halo cx="0" cy="8" rx="48" ry="19" fill="none" stroke="#159883" stroke-width="4" opacity="0" />
-          <g data-icon><image href={node.url} x="-56.6" y="-104" width="113.2" height="145" preserveAspectRatio="xMidYMax meet" /></g>
+          <ellipse data-halo cx="0" cy={node.isIsometric ? 8 : 0} rx={node.isIsometric ? 48 : tileX + 5} ry={node.isIsometric ? 19 : tileY + 4} fill="none" stroke="#159883" stroke-width="4" opacity="0" />
+          <g data-icon>
+            {node.isIsometric
+              ? <image href={node.url} x="-56.6" y="-104" width="113.2" height="145" preserveAspectRatio="xMidYMax meet" />
+              : <image href={node.url} x={-tileX} y={-tileX} width={tileX * 2} height={tileX * 2} transform={groundTransform} />}
+          </g>
           <text class="receipt" data-receipt visibility="hidden" y="61">수신</text>
           <text class="node-label" data-edge={node.point.x - left < 100 ? 'left' : left + bounds[2] - node.point.x < 100 ? 'right' : undefined} y={-node.labelHeight}>{node.name}</text>
         </g>)}
@@ -94,15 +94,16 @@ function speechBox(speaker: string) {
             </div>
           </foreignObject>;
         })}
+        </g>
       </svg>
     </StudyPlayer>
   </main></body>
 </html>
 <style>
-  main { width: 100%; height: 100dvh; margin: 0 auto; padding-block: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+  main { width: 100%; min-height: 100dvh; margin: 0 auto; padding-block: .75rem; display: flex; flex-direction: column; gap: .5rem; }
   main > :global(study-diagram) { flex: 1; min-height: 0; margin: 0; }
   h1 { font-size: clamp(1.15rem, 2.4vw, 1.75rem); }
-  [data-connection]:not([data-active]) path { stroke: #a6b9b7; }
+  [data-connection]:not([data-active]) path[id] { stroke: #a6b9b7; }
   [data-focused] [data-halo] { opacity: .58; }
   [data-halo], [data-icon] { transform-box: fill-box; transform-origin: center; }
   [data-trail] { filter: brightness(1.6); }

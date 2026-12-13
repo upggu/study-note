@@ -14,6 +14,7 @@ interface LessonEvent {
 }
 
 export interface Lesson {
+  minimap?: import('./minimap').MinimapOptions;
   title: string;
   view: string;
   initialStep?: string;

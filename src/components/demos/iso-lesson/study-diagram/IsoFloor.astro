@@ -1,0 +1,42 @@
+---
+import { tileX, tileY } from './iso-tile';
+import type { Platform } from './floor';
+
+interface Props {
+  platform?: Platform;
+  id: string;
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
+  origin?: { x: number; y: number };
+}
+const { id, x = 0, y = 0, width, height, origin, platform } = Astro.props;
+---
+<g aria-hidden="true" pointer-events="none" data-iso-floor={platform ? 'platform' : 'grid'}>
+  <defs>
+    <pattern id={id} width={tileX} height={tileY} patternUnits="userSpaceOnUse"
+      patternTransform={origin && `translate(${origin.x} ${origin.y})`}>
+      <path d={`M0 0L${tileX} ${tileY}M0 ${tileY}L${tileX} 0`} fill="none" stroke="#829e93" stroke-width="1" />
+    </pattern>
+    <radialGradient id={id + '-fade'}>
+      <stop offset="0%" stop-color="white" stop-opacity=".78" />
+      <stop offset="60%" stop-color="white" stop-opacity=".48" />
+      <stop offset="100%" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id={id + '-mask'}>
+      <rect {x} {y} {width} {height} fill={`url(#${id}-fade)`} />
+    </mask>
+    {platform && <>
+      <clipPath id={id + '-clip'}><path d={platform.path} /></clipPath>
+      <filter id={id + '-shadow'} x="-5%" y="-5%" width="110%" height="115%">
+        <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#204876" flood-opacity=".10" />
+      </filter>
+    </>}
+  </defs>
+  {platform && <path d={platform.path} fill="#cce6ff" fill-opacity=".58"
+    stroke="var(--layer-accent)" stroke-opacity=".68" stroke-width="1.6" stroke-linejoin="round"
+    filter={`url(#${id}-shadow)`} />}
+  <rect {x} {y} {width} {height} fill={`url(#${id})`} mask={`url(#${id}-mask)`}
+    clip-path={platform && `url(#${id}-clip)`} />
+</g>

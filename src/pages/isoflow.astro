@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Isoflow | 학습 구조도</title>
+  </head>
+  <body data-pagefind-ignore style="margin: 0">
+    <main id="editor" aria-label="Isoflow 편집기"></main>
+    <script>
+      import { createElement } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { Isoflow, INITIAL_DATA } from 'isoflow';
+      import isopack from '@isoflow/isopacks/dist/isoflow';
+      import aws from '@isoflow/isopacks/dist/aws';
+      import kubernetes from '@isoflow/isopacks/dist/kubernetes';
+
+      type IconPack = typeof isopack;
+      function collectionIcons(module: IconPack | { default: IconPack }) {
+        const pack = 'default' in module ? module.default : module;
+        return pack.icons.map(icon => ({ ...icon, collection: pack.name }));
+      }
+
+      const icons = [isopack, aws, kubernetes].flatMap(collectionIcons);
+
+      createRoot(document.querySelector('main')!).render(createElement(Isoflow, {
+        height: '100dvh',
+        initialData: { ...INITIAL_DATA, icons }
+      }));
+    </script>
+  </body>
+</html>

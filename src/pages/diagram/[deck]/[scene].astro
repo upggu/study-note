@@ -1,0 +1,46 @@
+---
+import LayeredDiagram from '../../../components/demos/iso-lesson/LayeredDiagram.astro';
+import { diagrams, scenePaths } from '../../../components/demos/iso-lesson/study-diagram/scenes';
+import '../../../components/demos/iso-lesson/study.css';
+
+export function getStaticPaths() {
+  return scenePaths(diagrams);
+}
+const source = Astro.props;
+const title = source.diagram.title ?? source.models[0].model.views[0].name ?? source.diagram.view;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} · 학습 구조도</title>
+  </head>
+  <body data-pagefind-ignore>
+    <main>
+      <h1>{title}</h1>
+      {source.diagram.description && <p>{source.diagram.description}</p>}
+      <LayeredDiagram {source} />
+      {Object.entries(source.diagram.notes ?? {}).map(([view, note]) => (
+        <p data-note={view} hidden={view !== source.diagram.view}>
+          {note.text} {note.href && <a href={note.href} target="_blank" rel="noopener">{note.label ?? note.href}</a>}
+        </p>
+      ))}
+    </main>
+    <script>
+      const main = document.querySelector('main')!;
+      main.addEventListener('viewchange', event => {
+        for (const note of main.querySelectorAll<HTMLElement>('[data-note]')) {
+          note.hidden = note.dataset.note !== (event as CustomEvent).detail;
+        }
+      });
+    </script>
+  </body>
+</html>
+<style>
+  main { max-width: 76rem; margin: 1rem auto; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(1.15rem, 2.4vw, 1.75rem); margin-bottom: .6rem; }
+  a { color: var(--sl-color-text-accent); }
+  main :global(layered-diagram) { color: #192b49; background: white; border: 1px solid #dbe3f0; border-radius: 1rem; }
+</style>

@@ -1,0 +1,135 @@
+{
+  "version": "1.1.1",
+  "title": "상품 조회",
+  "colors": [
+    {
+      "id": "query-path",
+      "value": "#38749A"
+    }
+  ],
+  "icons": [
+    {
+      "id": "laptop",
+      "name": "laptop",
+      "url": "/isopacks/laptop.svg",
+      "isIsometric": true,
+      "collection": "Isoflow"
+    },
+    {
+      "id": "server",
+      "name": "server",
+      "url": "/isopacks/server.svg",
+      "isIsometric": true,
+      "collection": "Isoflow"
+    },
+    {
+      "id": "storage",
+      "name": "storage",
+      "url": "/isopacks/storage.svg",
+      "isIsometric": true,
+      "collection": "Isoflow"
+    }
+  ],
+  "items": [
+    {
+      "id": "server",
+      "name": "웹 서버",
+      "icon": "server"
+    },
+    {
+      "id": "db",
+      "name": "상품 DB",
+      "icon": "storage"
+    },
+    {
+      "id": "browser",
+      "name": "브라우저",
+      "icon": "laptop"
+    }
+  ],
+  "views": [
+    {
+      "id": "product-query",
+      "name": "DB 조회와 조회 결과",
+      "items": [
+        {
+          "id": "server",
+          "tile": {
+            "x": -2,
+            "y": 1
+          },
+          "labelHeight": 145
+        },
+        {
+          "id": "db",
+          "tile": {
+            "x": 1,
+            "y": -2
+          },
+          "labelHeight": 145
+        },
+        {
+          "id": "browser",
+          "tile": {
+            "x": -5,
+            "y": 1
+          },
+          "labelHeight": 145
+        }
+      ],
+      "connectors": [
+        {
+          "id": "storage",
+          "description": "상품 DB 통신",
+          "color": "query-path",
+          "width": 7,
+          "anchors": [
+            {
+              "id": "from-server",
+              "ref": {
+                "item": "server"
+              }
+            },
+            {
+              "id": "bend",
+              "ref": {
+                "tile": {
+                  "x": 1,
+                  "y": 1
+                }
+              }
+            },
+            {
+              "id": "to-db",
+              "ref": {
+                "item": "db"
+              }
+            }
+          ]
+        },
+        {
+          "id": "client",
+          "description": "웹 통신",
+          "color": "query-path",
+          "width": 7,
+          "anchors": [
+            {
+              "id": "from-browser",
+              "ref": {
+                "item": "browser"
+              }
+            },
+            {
+              "id": "to-server",
+              "ref": {
+                "item": "server"
+              }
+            }
+          ]
+        }
+      ],
+      "rectangles": [],
+      "textBoxes": []
+    }
+  ]
+}

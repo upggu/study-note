@@ -1,0 +1,72 @@
+{
+  "title": "Kubernetes 클러스터",
+  "description": "브라우저가 워커 노드 1의 30080번 포트로 HTTP 요청을 보냅니다.",
+  "view": "cluster",
+  "floor": { "style": "auto" },
+  "details": [
+    { "parentView": "cluster", "target": "control", "view": "control-inside" },
+    { "parentView": "cluster", "target": "worker-1", "view": "worker-inside" },
+    { "parentView": "control-inside", "target": "manager", "view": "manager-inside" }
+  ],
+  "notes": {
+    "control-inside": {
+      "text": "화살표는 관리 요청을 나타냅니다. 컨트롤러 매니저의 내부 보기를 누르면 실행 중인 컨트롤러 세 가지를 볼 수 있습니다.",
+      "href": "https://kubernetes.io/ko/docs/concepts/architecture/",
+      "label": "Kubernetes 구성요소 ↗"
+    },
+    "manager-inside": {
+      "text": "컨트롤러 매니저 안에서 실행되는 세 가지 예시입니다. 각 컨트롤러는 API 서버를 통해 현재 상태를 확인하고 원하는 상태로 맞춥니다.",
+      "href": "https://kubernetes.io/ko/docs/concepts/architecture/controller/",
+      "label": "컨트롤러 문서 ↗"
+    },
+    "worker-inside": {
+      "text": "이 예시에서는 웹 서버 Pod가 워커 노드 1에 하나만 실행 중입니다. 기본 설정에서는 다른 워커 노드로 들어온 요청도 이 Pod에 전달될 수 있습니다.",
+      "href": "https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport",
+      "label": "NodePort 문서 ↗"
+    }
+  },
+  "viewOptions": {
+    "cluster": {
+      "projection": { "x": 490, "y": 298, "tileX": 40 },
+      "iconSize": 118,
+      "labelPositions": { "client": "below" },
+      "buttonPositions": { "control": "left" },
+      "routeOffsets": { "http": { "x": -73, "labelX": -57 } },
+      "badges": {
+        "control": "k8s-control-plane",
+        "worker-1": "k8s-node",
+        "worker-2": "k8s-node"
+      },
+      "routeLabels": {
+        "http": "192.0.2.11:30080"
+      },
+      "labels": {
+        "client": "브라우저"
+      }
+    },
+    "control-inside": {
+      "textFont": "system-ui",
+      "iconSize": 76,
+      "iconSizes": { "api": 94 },
+      "labelPositions": { "manager": "below" }
+    },
+    "manager-inside": {
+      "textFont": "system-ui",
+      "iconSize": 84,
+      "labels": {
+        "deployment": "배포와 업데이트 관리",
+        "replicaset": "Pod 수 유지",
+        "endpointslice": "서비스 대상 IP 갱신"
+      }
+    },
+    "worker-inside": {
+      "labels": {
+        "nodeport": ":30080",
+        "web": "NGINX :80"
+      },
+      "labelColors": {
+        "web": "#006856"
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+---
+import type { MinimapOptions } from './study-diagram/minimap';
+interface Props { prefix: string; config?: MinimapOptions }
+const { prefix, config } = Astro.props;
+---
+<aside class="minimap" data-mode={config?.mode ?? "auto"} data-corner={config?.position ?? "bottom-right"} hidden aria-label="다이어그램 미니맵">
+  <button type="button" aria-expanded="true" aria-controls={prefix + "-preview"} aria-label="미니맵 접기">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="1.5" y="2" width="13" height="12" rx="2"/>
+      <rect x="4" y="5" width="6" height="4" rx=".7" fill="#e1ebff"/>
+    </svg>
+    미니맵
+    <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M3 6l5 5 5-5"/>
+    </svg>
+  </button>
+  <div id={prefix + "-preview"} class="preview" tabindex="0" role="slider" aria-label="다이어그램에서 현재 위치" aria-orientation="vertical"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+    title="클릭하거나 파란 영역을 드래그해 이동하세요. 방향키로도 이동할 수 있습니다.">
+    <svg aria-hidden="true" inert preserveAspectRatio="none"><use href={"#" + prefix + "-diagram-layers"}/></svg>
+    <div class="viewport"></div>
+  </div>
+</aside>
+<style>
+  .minimap {
+    scroll-margin-bottom: 10px;
+    position: absolute; z-index: 5;
+    right: 10px;
+    background: white; border-radius: 14px;
+    border: 1px solid #cddaf0; box-shadow: 0 5px 24px #1e345722;
+    padding: 0 9px; user-select: none;
+  }
+  button {
+    width: 100%; border: 0; padding: 0 3px; background: none; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; height: 38px;
+    color: #274570; font: 650 13px system-ui, sans-serif;
+  }
+  button:hover { color: #255be5; }
+  .chevron { margin-left: auto; }
+  [aria-expanded="false"] .chevron { transform: rotate(180deg); }
+  .preview {
+    width: clamp(84px, 40dvh * var(--ratio), 166px); min-height: 54px; max-height: min(40dvh, var(--limit));
+    aspect-ratio: var(--ratio); background: #f7faff;
+    position: relative; margin: 0 auto 9px; overflow: hidden;
+    border-radius: 6px; cursor: crosshair; touch-action: none;
+  }
+  .preview svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .viewport {
+    position: absolute; box-sizing: border-box;
+    border: 2px solid #245cef; background: #4174ff12; border-radius: 4px;
+    box-shadow: 0 0 0 500px #23457b29; cursor: grab;
+  }
+  .viewport::before { content: ""; position: absolute; inset: -6px; }
+  .minimap[data-corner$="left"] { right: auto; left: 10px; }
+  .preview:active, .preview:active .viewport { cursor: grabbing; }
+  :focus-visible { outline: 2px solid #245cef; outline-offset: 2px; }
+  @media(max-width: 700px) {
+    .minimap { right: 6px; padding: 0 6px; }
+    .minimap[data-docked] { position: static; float: right; margin: 6px; }
+    .minimap[data-docked][data-corner$="left"] { float: left; }
+    .preview { width: clamp(76px, 21dvh * var(--ratio), 104px); max-height: min(21dvh, var(--limit)); margin-bottom: 6px; }
+    :global([data-map]) .preview { width: 76px; max-height: min(90px, var(--limit)); }
+    button { height: 34px; font-size: 12px; }
+  }
+</style>

@@ -9,6 +9,7 @@ Astro Starlight 기반 개인 스터디 노트 사이트. 슬라이드가 아니
 - 설계·계획 문서를 만들거나 실행·재개할 때: [docs/superpowers/README.md](docs/superpowers/README.md)
 - 콘텐츠를 쓰거나 고칠 때: [docs/content-authoring.md](docs/content-authoring.md)
 - 사이트 구조·화면 영역·수정 범위를 지칭할 때: [화면 명칭과 수정 요청](src/content/docs/starlight/site-vocabulary.mdx)
+- Isoflow 구조도·계층·아이콘은 [구조도 작성](docs/diagram-authoring.md), 단계별 재생은 [수업 작성](docs/lesson-authoring.md), 연결선은 [경로 계산](docs/isoflow-connectors.md)을 읽는다.
 - D2를 추가하거나 고칠 때: [docs/d2-authoring.md](docs/d2-authoring.md)
 - 검증 방법: [docs/verification.md](docs/verification.md)
 - 배포를 준비하거나 배포 설정을 고칠 때: [docs/deploy.md](docs/deploy.md)

@@ -1,0 +1,39 @@
+{
+  "title": "클러스터 전체",
+  "icons": [
+    { "id": "server", "name": "server", "url": "/isopacks/server.svg", "isIsometric": true },
+    { "id": "laptop", "name": "laptop", "url": "/isopacks/laptop.svg", "isIsometric": true },
+    { "id": "k8s-control-plane", "name": "k8s-control-plane", "url": "/isopacks/k8s-control-plane.svg", "isIsometric": false },
+    { "id": "k8s-node", "name": "k8s-node", "url": "/isopacks/k8s-node.svg", "isIsometric": false }
+  ],
+  "colors": [
+    { "id": "request", "value": "#285FF1" }
+  ],
+  "items": [
+    { "id": "client", "name": "사용자", "icon": "laptop" },
+    { "id": "control", "name": "컨트롤 플레인", "icon": "server" },
+    { "id": "worker-1", "name": "워커 노드 1", "icon": "server" },
+    { "id": "worker-2", "name": "워커 노드 2", "icon": "server" }
+  ],
+  "views": [
+    {
+      "id": "cluster",
+      "name": "클러스터 전체",
+      "items": [
+        { "id": "client", "tile": { "x": -5, "y": 5 } },
+        { "id": "control", "tile": { "x": 0, "y": 4 } },
+        { "id": "worker-1", "tile": { "x": 0, "y": 0 } },
+        { "id": "worker-2", "tile": { "x": 4, "y": 0 } }
+      ],
+      "connectors": [
+        {
+          "id": "http", "color": "request", "description": "HTTP GET /",
+          "anchors": [
+            { "id": "source", "ref": { "item": "client" } },
+            { "id": "destination", "ref": { "item": "worker-1" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

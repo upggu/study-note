@@ -1,0 +1,53 @@
+{
+  "title": "컨트롤 플레인 내부",
+  "icons": [
+    { "id": "k8s-api", "name": "k8s-api", "url": "/isopacks/k8s-api.svg", "isIsometric": false },
+    { "id": "k8s-sched", "name": "k8s-sched", "url": "/isopacks/k8s-sched.svg", "isIsometric": false },
+    { "id": "k8s-c-m1", "name": "k8s-c-m1", "url": "/isopacks/k8s-c-m1.svg", "isIsometric": false },
+    { "id": "k8s-etcd", "name": "k8s-etcd", "url": "/isopacks/k8s-etcd.svg", "isIsometric": false }
+  ],
+  "colors": [
+    { "id": "management", "value": "#235E95" }
+  ],
+  "items": [
+    { "id": "api", "name": "API 서버", "icon": "k8s-api" },
+    { "id": "scheduler", "name": "스케줄러", "icon": "k8s-sched" },
+    { "id": "manager", "name": "컨트롤러 매니저", "icon": "k8s-c-m1" },
+    { "id": "etcd", "name": "etcd", "icon": "k8s-etcd" }
+  ],
+  "views": [
+    {
+      "id": "control-inside",
+      "name": "컨트롤 플레인 내부",
+      "items": [
+        { "id": "scheduler", "tile": { "x": -3, "y": 3 } },
+        { "id": "api", "tile": { "x": 0, "y": 0 } },
+        { "id": "etcd", "tile": { "x": 3, "y": -3 } },
+        { "id": "manager", "tile": { "x": -2, "y": -2 } }
+      ],
+      "connectors": [
+        {
+          "id": "bind", "color": "management", "description": "배치 결과 기록",
+          "anchors": [
+            { "id": "from-bind", "ref": { "item": "scheduler" } },
+            { "id": "to-bind", "ref": { "item": "api" } }
+          ]
+        },
+        {
+          "id": "persist", "color": "management", "description": "상태 읽기·쓰기",
+          "anchors": [
+            { "id": "from-persist", "ref": { "item": "api" } },
+            { "id": "to-persist", "ref": { "item": "etcd" } }
+          ]
+        },
+        {
+          "id": "reconcile", "color": "management", "description": "조회·갱신",
+          "anchors": [
+            { "id": "from-reconcile", "ref": { "item": "manager" } },
+            { "id": "to-reconcile", "ref": { "item": "api" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

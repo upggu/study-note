@@ -1,6 +1,8 @@
 ---
+import DiagramMinimap from './DiagramMinimap.astro';
+import type { MinimapOptions } from './study-diagram/minimap';
 type PlaybackStep = { id: string; title: string; ordinal: number; visible: string[]; link: string; from: string; to: string; value: string; arrival: string; type?: string; target?: string; questions?: Record<string, string>; before?: Record<string, string>; after?: Record<string, string> };
-interface Props { perspectiveNames?: Record<string, string>; id: string; initialStep: string; steps: PlaybackStep[]; total: number; lessonSteps?: { id: string; title: string; summary?: string; addressExamples?: { label: string; url: string }[]; staticTargets?: string[]; staticQuestions?: Record<string, string>; phases: string[] }[] }
+interface Props { minimap?: MinimapOptions; perspectiveNames?: Record<string, string>; id: string; initialStep: string; steps: PlaybackStep[]; total: number; lessonSteps?: { id: string; title: string; summary?: string; addressExamples?: { label: string; url: string }[]; staticTargets?: string[]; staticQuestions?: Record<string, string>; phases: string[] }[] }
 const { id, initialStep, steps, total, lessonSteps, perspectiveNames = {} } = Astro.props;
 const initial = steps.find(step => step.id === initialStep)!;
 const actors = Object.entries(perspectiveNames);
@@ -24,7 +26,10 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
         <button type="button" data-action="toggle">재생</button>
         <button type="button" data-action="replay">다시 보기</button>
       </div>
-      <div class="map" data-map title="더블 클릭으로 확대 · 확대 후 드래그로 이동"><slot /></div>
+      <div class="map" data-map title="더블 클릭으로 확대 · 확대 후 드래그로 이동">
+        <div data-canvas tabindex="0"><slot /></div>
+        <DiagramMinimap prefix={id} config={Astro.props.minimap} />
+      </div>
     {actors.length > 0 && <aside class="perspectives" aria-label="참여자별 현재 상태">
       <h2>지금 각자가 아는 것</h2>
       <dl>{actors.map(([actor, name]) => <div data-actor={actor} hidden={initial.questions && !Object.hasOwn(initial.questions, actor)}>
@@ -95,6 +100,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
       <button type="button" data-close>닫기</button>
     </div>
     <div data-expanded></div>
+    <DiagramMinimap prefix={id} config={Astro.props.minimap} />
   </dialog></Fragment>}
 </study-diagram>
 
@@ -130,13 +136,9 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   .outline a[aria-current=step] { color: #075b52; box-shadow: none; }
   .outline [aria-current=step] .step-number { background: #075b52; border-color: #075b52; color: white; }
   .outline a:hover .step-number { outline: 2px solid #a9c8bd; }
-  .lesson { display: grid; gap: 1.25rem; grid-template-areas: "outline" "stage" "notes"; }
+  .lesson { display: grid; grid-template-columns: minmax(0, 1fr); }
   .stage, .notes { min-width: 0; border: 1px solid #bacdc8; border-radius: .75rem; }
   .stage { grid-area: stage; display: flex; flex-direction: column; background: #f0f6f2; }
-  .stage :global(svg) { width: 100%; height: auto; display: block; margin-block: auto; }
-  .map { margin-block: auto; touch-action: manipulation; cursor: zoom-in; user-select: none; }
-  .map[data-zoomed] { touch-action: none; cursor: grab; }
-  .map[data-zoomed]:active { cursor: grabbing; }
   .transport { display: flex; justify-content: flex-end; gap: .4rem; padding: .6rem; }
   .notes { display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; }
   .notes section { margin: 0; }
@@ -149,7 +151,10 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   .lesson { height: 100%; gap: .6rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "outline" "stage" "details"; }
   .stage { min-height: 0; }
   .map { flex: 1; min-height: 0; position: relative; margin: 0; }
-  .map :global(svg) { position: absolute; inset: 0; height: 100%; }
+  [data-canvas] { position: absolute; inset: 0; overflow: hidden; display: grid; touch-action: none; user-select: none; cursor: zoom-in; }
+  [data-canvas] :global(svg), dialog .drawing :global(svg) { display: block; margin: auto; width: 100%; height: 100%; max-width: none; }
+  [data-canvas][data-zoomed] { cursor: grab; }
+  [data-canvas][data-zoomed]:active { cursor: grabbing; }
   .details { grid-area: details; min-height: 0; min-width: 0; display: grid; align-content: start; gap: .5rem; overflow: auto; }
   .notes, .perspectives { padding: .7rem .9rem; }
   .notes p { min-height: 0; margin-bottom: 0; }
@@ -175,12 +180,26 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
     .lesson[data-perspectives] [data-completed] [data-message] { display: none; }
   }
   .lesson[data-perspectives] .notes section:not([hidden]) + section:not([hidden]) { border: 0; padding: 0; margin: 0; }
+  .details { max-height: 25dvh; }
   @container (min-width: 42rem) {
-    .lesson { grid-template-columns: minmax(0, 1fr) clamp(16rem, 32cqw, 26rem);
-      grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "outline outline" "stage details"; }
+    .stage { min-height: max(390px, 100dvh - 16rem); }
+    .lesson[data-perspectives] .stage { min-height: max(460px, 100dvh - 11rem); }
+    .details { max-height: none; }
+    .notes { padding: .55rem 1rem; }
+    .notes h2 { font-size: 1.05rem; margin-bottom: .2rem; }
+    .notes p, .transfers { font-size: .94rem; line-height: 1.45; }
+    .transfers { display: flex; flex-wrap: wrap; gap: .4rem 2.5rem; margin: .4rem 0 0; }
+    .transfers li + li { margin-top: 0; }
+    .address-examples { margin-top: .35rem; }
+    .address-examples dl { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
+    .address-examples dl > div + div { margin-top: 0; }
   }
   @container (max-width: 41.99rem) {
-    .details { max-height: 49dvh; font-size: .88rem; line-height: 1.38; }
+    /* Keep a legible canvas even in an embedded lesson with a long first step. */
+    .lesson { height: auto; grid-template-rows: auto auto auto; }
+    .map { min-height: clamp(16rem, 85vw, 21rem); }
+    .stage .perspectives { max-height: 10rem; }
+    .details { max-height: none; font-size: .88rem; line-height: 1.38; }
     .stage .perspectives dl { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
     .outline .step-item { min-height: 1.6rem; }
     .outline .step-item span:last-child { display: none; }
@@ -190,7 +209,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
     .transport button { font-size: .85rem; }
   }
   @media (max-height: 32rem) and (min-width: 46rem) {
-    .lesson[data-perspectives] { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+
     .lesson[data-perspectives] .details { font-size: .85rem; line-height: 1.4; }
     .notes h2, .perspectives h2 { font-size: .95rem; }
     .outline .step-item span:last-child { display: none; }
@@ -202,7 +221,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   [data-open] { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; background: transparent; border: 0; cursor: zoom-in; }
   [data-open]:focus-visible { outline-offset: -4px; }
   [data-open] span { position: absolute; top: .4rem; right: .4rem; border-radius: .35rem; padding: .1rem .45rem; font-size: .8rem; background: var(--sl-color-bg); }
-  dialog { width: min(96vw, 90rem); max-width: 96vw; height: 92dvh; max-height: 96dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); border: 1px solid var(--sl-color-gray-4); border-radius: .8rem; background: var(--sl-color-bg); color: var(--sl-color-text); overscroll-behavior: contain; }
+  dialog { position: fixed; width: min(96vw, 90rem); max-width: 96vw; height: 92dvh; max-height: 96dvh; margin: auto; padding: clamp(.5rem, 2vw, 1.25rem); border: 1px solid var(--sl-color-gray-4); border-radius: .8rem; background: var(--sl-color-bg); color: var(--sl-color-text); overscroll-behavior: contain; }
   dialog[open], dialog [data-scene] { display: flex; flex-direction: column; gap: .55rem; }
   dialog::backdrop { background: rgb(0 0 0 / .65); }
   .tools { display: flex; align-items: center; gap: .4rem; }
@@ -213,7 +232,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   dialog [data-scene] { min-height: 100%; height: 100%; }
   dialog .drawing { flex: 1 0 7rem; touch-action: none; cursor: grab; user-select: none; }
   dialog .drawing:active { cursor: grabbing; }
-  dialog .drawing :global(svg) { width: 100%; height: 100%; position: absolute; inset: 0; }
+  dialog .drawing { display: grid; }
   dialog [data-open] { display: none; }
   :global(html:has(study-diagram dialog[open])) { overflow: hidden; }
 </style>
