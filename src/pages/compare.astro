@@ -1,9 +1,9 @@
 ---
-import LessonPage from '../components/docs/LessonPage.astro';
 import DiagramPage from '../components/docs/DiagramPage.astro';
+import LessonPage from '../components/docs/LessonPage.astro';
 import DiagramRenderer from '../components/demos/iso-lesson/DiagramRenderer.astro';
 import { diagrams } from '../components/demos/iso-lesson/study-diagram/scenes';
-const scenes = ['examples/product-query', 'examples/keycloak-sso', 'examples/k8s-web'];
+const scenes = ['examples/product-query', 'examples/library-login', 'examples/k8s-web'];
 const sources = scenes.map(key => diagrams.get(key)!);
 const views = sources.flatMap((source, index) => source.models
   .filter(v => v.model.views[0].connectors?.length)
@@ -27,23 +27,22 @@ const views = sources.flatMap((source, index) => source.models
     <label><input id="hide-arrow" type="checkbox"/> C에서 화살표 숨기기</label>
   </div>
   <section>
-    <article><h2>A　Isoflow 1.1.1 기본 화면</h2><img alt="Isoflow 기본 연결선" id="native"/></article>
-    <article><h2>B　기존 구조도 캡처</h2><img id="before" alt="변경 전 연결선" /></article>
+    <article data-capture><h2>A　Isoflow 1.1.1 기본 화면</h2><img alt="Isoflow 기본 연결선" id="native"/></article>
+    <article data-capture><h2>B　기존 구조도 캡처</h2><img id="before" alt="변경 전 연결선" /></article>
     <article><h2>C　Isoflow 경로를 적용한 구조도</h2>
       {sources.map((source, i) => <div class="current" inert hidden><DiagramRenderer {source} prefix={'compare-'+i}/></div>)}
     </article>
+    <article id="lesson" hidden>
+      <h2>도서관 로그인 재생기</h2>
+      <LessonPage deck="examples" scene="library-login" title="도서관 로그인" />
+    </article>
   </section>
-  <p>같은 뷰를 각 화면 크기에 맞췄습니다. A와 B는 데스크톱 캡처이며 C는 현재 구조도입니다. 계층 탐색은 <a id="full">구조도에서 열기 ↗</a></p>
+  <p><span data-capture>A와 B는 데스크톱 캡처이며 C는 현재 구조도입니다. </span><a id="full">구조도에서 열기 ↗</a></p>
   <details>
     <summary>같은 구조도 두 개의 확대와 계층 전환 비교</summary>
     <section>
       {[1, 2].map(i => <article><DiagramPage deck="examples" scene="k8s-web" title={'클러스터 구성도 ' + i} /></article>)}
     </section>
-  </details>
-  <details id="lesson">
-    <summary>단계별 재생기 삽입 예시</summary>
-    <p>가상 기업의 SSO 로그인 과정에서 브라우저가 어디로 이동하고 누가 세션을 만드는지 확인해 보세요.</p>
-    <LessonPage deck="examples" scene="keycloak-sso" title="SSO 로그인 7단계" />
   </details>
 </main>
 <script>
@@ -55,8 +54,13 @@ const views = sources.flatMap((source, index) => source.models
     const id = tab.hash.slice(1);
     for (const a of tabs) a.setAttribute('aria-current', String(a === tab));
     document.querySelector('#links')!.textContent = tab.dataset.links!;
-    document.querySelector<HTMLImageElement>('#native')!.src = withBase('/compare/native-'+id+'.png', base);
-    document.querySelector<HTMLImageElement>('#before')!.src = withBase('/compare/'+id+'.png', base);
+    const library = id === 'library-login';
+    document.querySelectorAll<HTMLElement>('[data-capture]').forEach(el => el.hidden = library);
+    document.querySelector<HTMLElement>('#lesson')!.hidden = !library;
+    if (!library) {
+      document.querySelector<HTMLImageElement>('#native')!.src = withBase('/compare/native-'+id+'.png', base);
+      document.querySelector<HTMLImageElement>('#before')!.src = withBase('/compare/'+id+'.png', base);
+    }
     document.querySelector<HTMLAnchorElement>('#full')!.href = withBase('/diagram/'+tab.dataset.scene+'/', base);
     document.querySelectorAll<HTMLElement>('.current').forEach((el,i) => el.hidden = i !== Number(tab.dataset.index));
     const svg = document.querySelector<SVGSVGElement>('.current:not([hidden]) svg')!;
@@ -82,6 +86,8 @@ const views = sources.flatMap((source, index) => source.models
   nav a[aria-current=true] { color:white; background:#2454c9; }
   article { flex:1 1 310px; min-width:0; background:white; border:1px solid #dbe3f0; border-radius:14px; overflow:hidden; }
   h2 { font-size:16px; padding:0 14px; }
+  #lesson :global(iframe) { color-scheme: light dark; }
+  #lesson :global(a) { display:inline-block; margin:0 14px 8px; }
   article > img, .current { width:100%; background:#f0f6f2; pointer-events:none; }
   article > img { display:block; }
   p, .options { color:#4c6180; }

@@ -30,7 +30,7 @@ test('등장 전 대상 강조나 연결선 전달은 해당 사건에서 거부
   const invalid = structuredClone(lesson);
   invalid.steps[0].events[0].target = 'cache';
   assert.throws(() => compileLesson(invalid, layout), /intro: hidden target cache/);
-  invalid.steps[0].events[0] = { type: 'transfer', link: 'lookup' };
+  invalid.steps[0].events[0] = { type: 'transfer', link: 'lookup', label: '조회' };
   assert.throws(() => compileLesson(invalid, layout), /intro: hidden connector endpoint/);
 });
 
@@ -73,7 +73,7 @@ test('정지 단계는 두 대상의 설정을 한 장면에 모으고 전달 �
   assert.deepEqual(setup.staticTargets, ['reader', 'cache']);
   assert.deepEqual(setup.staticQuestions, { reader: '어디로?', cache: '누구에게?' });
   assert.deepEqual(steps.at(-1).after, { reader: '목적지 등록', cache: '독자 등록' });
-  source.steps[0].events[1] = { type: 'transfer', link: 'lookup' };
+  source.steps[0].events[1] = { type: 'transfer', link: 'lookup', label: '조회' };
   assert.throws(() => compileLesson(source, layout), /static steps require focus or reveal events/);
 });
 

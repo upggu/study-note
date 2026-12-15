@@ -24,6 +24,8 @@ for (const [id, isIsometric] of Object.entries(technology)) {
   byId.set(id, { id, name: id, collection: 'Technology', isIsometric, url: 'data:image/svg+xml;base64,' + svg });
 }
 
+export const packIconIds = [...packs.flatMap(pack => pack.icons.map(icon => icon.id)), ...Object.keys(technology)];
+
 export function packIcon(id: string) {
   const icon = byId.get(id);
   if (!icon?.url.startsWith('data:image/svg+xml;base64,')) {

@@ -4,7 +4,7 @@ import { floorStyle, platformGeometry } from '../src/components/demos/iso-lesson
 import { layoutFloor, mapWidth } from '../src/components/demos/iso-lesson/study-diagram/detail-layout.ts';
 import { buildLayout, dashArray } from '../src/components/demos/iso-lesson/study-diagram/isoflow.ts';
 import product from '../src/examples/_lessons/product-query.isoflow.json' with { type: 'json' };
-import sso from '../src/examples/_lessons/keycloak-sso.isoflow.json' with { type: 'json' };
+import library from '../src/examples/_lessons/library-login.isoflow.json' with { type: 'json' };
 
 function grid(columns, rows) {
   return Array.from({ length: columns * rows }, (_, i) => ({
@@ -12,8 +12,8 @@ function grid(columns, rows) {
   }));
 }
 
-test('상품 조회와 SSO 모델을 내용 변경 없이 일반 층으로 사용한다', () => {
-  for (const model of [product, sso]) {
+test('상품 조회와 도서관 로그인 모델을 내용 변경 없이 일반 층으로 사용한다', () => {
+  for (const model of [product, library]) {
     const layout = buildLayout(model, model.views[0].id);
     const floor = layoutFloor(layout.nodes, {}, [], layout.routes);
     assert.equal(floor.nodes.length, model.views[0].items.length);
@@ -25,7 +25,7 @@ test('상품 조회와 SSO 모델을 내용 변경 없이 일반 층으로 사�
       assert.ok(edge.arrow && Number.isFinite(edge.angle));
       const end = floor.nodes.find(n => n.id === edge.to);
       assert.ok(Math.abs(Math.hypot(end.x - edge.tip.x, end.y - edge.tip.y) - end.size/2 - 4) < 1e-6);
-      assert.equal(edge.corners.length, ['storage', 'exchange'].includes(edge.id) ? 3 : 2);
+      assert.equal(edge.corners.length, ['storage', 'verify'].includes(edge.id) ? 3 : 2);
     }
   }
 });
@@ -75,8 +75,8 @@ test('Kubernetes에서 모든 층은 모바일 기본 폭에 들어간다', asyn
   }
 });
 
-test('상품 조회와 SSO의 대각선은 화면 폭이 달라도 원래 타일 기울기를 유지한다', () => {
-  for (const model of [product, sso]) {
+test('상품 조회와 도서관 로그인의 대각선은 화면 폭이 달라도 원래 타일 기울기를 유지한다', () => {
+  for (const model of [product, library]) {
     const layout = buildLayout(model, model.views[0].id);
     for (const minWidth of [820, 1480]) {
       const { nodes } = layoutFloor(layout.nodes, { minWidth }, [], layout.routes);
@@ -106,16 +106,16 @@ test('위쪽 이름표가 Isoflow 높이를 따르고 상품 조회의 대각선
   assert.ok(caption.x > browser.x + browser.labelWidth / 2);
 });
 
-test('SSO 경유점은 직원 브라우저 위를 지나며 가상의 직선 때문에 이름표를 들어 올리지 않는다', () => {
-  const layout = buildLayout(sso, sso.views[0].id);
-  const { nodes, routes } = layoutFloor(layout.nodes, {}, [], layout.routes);
-  const browser = nodes.find(n => n.id === 'browser');
-  const app = nodes.find(n => n.id === 'app');
-  assert.equal(browser.lift, browser.labelHeight);
-  const exchange = routes.find(r => r.id === 'exchange');
-  assert.ok(exchange.corners[1].y < app.y);
-  assert.equal(exchange.corners[1].x, browser.x);
-  assert.ok(exchange.angle > 90 && exchange.angle < 180);
+test('회원 확인 경유점은 독자 브라우저 위를 지나며 가상의 직선 때문에 이름표를 들어 올리지 않는다', () => {
+  const layout = buildLayout(library, library.views[0].id);
+  const { nodes, routes } = layoutFloor(layout.nodes, { labelPositions: { reader: 'above' } }, [], layout.routes);
+  const reader = nodes.find(n => n.id === 'reader');
+  const portal = nodes.find(n => n.id === 'portal');
+  assert.equal(reader.lift, reader.labelHeight);
+  const verify = routes.find(r => r.id === 'verify');
+  assert.ok(verify.corners[1].y < portal.y);
+  assert.equal(verify.corners[1].x, reader.x);
+  assert.ok(verify.angle > 0 && verify.angle < 90);
 });
 
 test('행 간격 보정과 수동 투영에서 경유점, 경로 방향과 설명 경계를 유지한다', () => {

@@ -76,9 +76,9 @@ const prefix = 'diagram-' + crypto.randomUUID();
 </script>
 <style>
   layered-diagram { display: flow-root; position: relative; overflow: clip; }
-  [data-canvas] { background: #f0f6f2; overflow: auto; touch-action: none; user-select: none; display: grid; }
+  [data-canvas] { background: #f0f6f2; overflow: auto; touch-action: pan-y; user-select: none; display: grid; }
   [data-canvas] :global(svg) { margin: auto; max-width: none; }
-  [data-zoomed] { cursor: grab; }
+  [data-zoomed] { touch-action: none; cursor: grab; }
   .tools { display: flex; gap: 4px; justify-content: flex-end; padding: 8px 10px 0; background: #f0f6f2; }
   button { color: #274570; border: 1px solid #d8e0ed; border-radius: 8px; font: 650 14px system-ui; background: white; min-width: 34px; height: 34px; cursor: pointer; }
   button:hover { background: #f0f5ff; }

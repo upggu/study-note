@@ -1,3 +1,4 @@
+import { checked, lessonSchema } from './validation.ts';
 import type { IsoLayout } from './isoflow';
 
 interface LessonEvent {
@@ -24,18 +25,22 @@ export interface Lesson {
 }
 
 export function compileLesson(lesson: Lesson, layout: IsoLayout) {
-  if (!lesson.title || !lesson.steps?.length) throw new Error('Lesson needs a title and steps');
+  checked(lessonSchema, lesson);
   const nodes = new Map(layout.nodes.map(node => [node.id, node.name]));
   const revealed = new Set(lesson.steps.flatMap(step => step.events.filter(e => e.type === 'reveal').map(e => e.target)));
   const visible = new Set([...nodes.keys()].filter(id => lesson.showAllNodes || !revealed.has(id)));
   const ids = new Set<string>();
+  function reserve(id: string, path: string) {
+    if (ids.has(id)) throw new Error(`${path}: duplicate step/event ID ${id}`);
+    ids.add(id);
+  }
   const lessonSteps = lesson.steps.map(step => {
-    if (!step.id || !step.title || !step.events.length) throw new Error('Invalid lesson step: ' + step.id);
+    reserve(step.id, 'steps');
     const phases = step.events.map((event, i) => {
-      const id = i === 0 ? step.id : event.id ?? step.id + '-' + (i + 1);
-      if (ids.has(id)) throw new Error('Duplicate phase ID: ' + id);
-      ids.add(id);
-      return id;
+      // The first phase uses the step's hash. Its optional event ID still occupies the shared namespace.
+      const id = event.id ?? step.id + '-' + (i + 1);
+      if (i || event.id) reserve(id, `steps.${step.id}.events[${i}]`);
+      return i === 0 ? step.id : id;
     });
     const isStatic = step.presentation === 'static';
     if (isStatic && step.events.some(event => event.type !== 'focus' && event.type !== 'reveal')) {
@@ -59,7 +64,6 @@ export function compileLesson(lesson: Lesson, layout: IsoLayout) {
   const steps = lesson.steps.flatMap((step, index) => step.events.map((event, i) => {
     const id = lessonSteps[index].phases[i];
     const direction = event.direction ?? 'forward';
-    if (direction !== 'forward' && direction !== 'reverse') throw new Error(id + ': invalid direction');
     const priorKnowledge = knowledge;
     for (const actor of [...Object.keys(event.knowledge ?? {}), ...Object.keys(event.questions ?? {})]) {
       if (!Object.hasOwn(perspectiveNames, actor)) throw new Error(id + ': unknown perspective ' + actor);

@@ -1,0 +1,11 @@
+{
+  "title": "검색 서버 내부",
+  "icons": [{ "id": "server", "name": "server", "url": "/isopacks/server.svg", "isIsometric": true }],
+  "colors": [],
+  "items": [{ "id": "catalog", "name": "도서 목록", "icon": "server" }],
+  "views": [{
+    "id": "storage", "name": "검색 서버 내부",
+    "items": [{ "id": "catalog", "tile": { "x": 0, "y": 0 } }],
+    "connectors": []
+  }]
+}

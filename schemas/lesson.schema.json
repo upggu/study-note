@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Study lesson",
+  "type": "object",
+  "required": ["title", "view", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "view": { "$ref": "#/definitions/text" },
+    "title": { "$ref": "#/definitions/text" },
+    "initialStep": { "$ref": "#/definitions/text" },
+    "showAllNodes": { "type": "boolean" },
+    "minimap": { "$ref": "diagram.schema.json#/definitions/minimap" },
+    "perspectives": { "$ref": "#/definitions/states" },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/step" } }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "states": { "type": "object", "additionalProperties": { "type": "string" } },
+    "step": {
+      "type": "object",
+      "required": ["id", "title", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/text" },
+        "title": { "$ref": "#/definitions/text" },
+        "summary": { "type": "string" },
+        "presentation": { "const": "static" },
+        "addressExamples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "url"],
+            "additionalProperties": false,
+            "properties": { "label": { "$ref": "#/definitions/text" }, "url": { "$ref": "#/definitions/text" } }
+          }
+        },
+        "events": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/event" } }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/text" },
+        "type": { "enum": ["focus", "reveal", "transfer"] },
+        "target": { "$ref": "#/definitions/text" },
+        "link": { "$ref": "#/definitions/text" },
+        "direction": { "enum": ["forward", "reverse"] },
+        "label": { "$ref": "#/definitions/text" },
+        "arrival": { "type": "string" },
+        "speech": { "type": "string" },
+        "questions": { "$ref": "#/definitions/states" },
+        "knowledge": { "$ref": "#/definitions/states" }
+      },
+      "if": { "properties": { "type": { "const": "transfer" } } },
+      "then": { "required": ["link", "label"], "properties": { "target": false } },
+      "else": { "required": ["target"], "properties": { "direction": false, "link": false } }
+    }
+  }
+}

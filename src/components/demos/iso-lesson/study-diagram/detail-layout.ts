@@ -30,6 +30,15 @@ function textWidth(text = '') {
 export function layoutFloor(nodes: IsoLayout['nodes'], options: DetailOptions = {}, targets: string[] = [], routes: IsoLayout['routes'] = [], headingY = 35) {
   if (!nodes.length) throw new Error('Empty diagram view');
   const projection = options.projection;
+  if (projection) {
+    for (const key of ['x', 'y', 'tileX', 'tileY', 'planeX', 'planeY', 'radius'] as const) {
+      const value = projection[key];
+      if (value === undefined && !['x', 'y', 'tileX'].includes(key)) continue;
+      if (value === undefined || !Number.isFinite(value) || (['tileX', 'tileY', 'radius'].includes(key) && value <= 0)) {
+        throw new Error('Invalid projection.' + key);
+      }
+    }
+  }
   const compact = !projection && nodes.length > 3;
   const autoSize = Math.min(118, Math.max(52, Math.round(220 / Math.sqrt(nodes.length))));
   const rows = [...new Set(nodes.map(n => n.point.y))].sort((a, b) => a - b);

@@ -20,5 +20,11 @@
 ## 화면별 관찰
 
 - 상품 조회의 `client`는 대각선이다. `storage`는 타일 (1, 1)에서 꺾인다. A와 C에서 이 꺾임이 보이고 B는 수평이다. Chrome에서 A의 `client`는 굵기 7과 9.8의 선 두 개로 나타났다.
-- SSO의 `service`, `authorize`, `federation`, `account`는 대각선이다. `exchange`는 (4, 4)를 지나므로 B와 달리 브라우저 이름표 위로 올라간다.
+- [도서관 로그인](http://localhost:4321/compare/#library-login)은 현재 구조도와 재생기를 함께 보여 준다. `verify`가 (5, 5)를 거쳐 회원 시스템으로 가며 응답은 같은 선을 거꾸로 따라온다.
 - Kubernetes의 `http`, `bind`, `persist`, `forward`는 수평이고 `reconcile`은 수직이다. 경로 자체는 같다. A의 클러스터에서 이름표가 서버에 가려지고 관리 요청에서는 설명과 화살표가 가깝다. C는 기존 이름표와 배지를 유지한다. 굵기를 생략한 요청은 10이므로 비교 화면의 4 단위 미리보기와 비교할 수 있다.
+
+## 경로 오류를 고칠 때
+
+한 뷰에서 연결선 ID가 겹치면 Isoflow가 앞선 연결선의 경로를 다시 찾을 수 있다. 엔진은 경로 계산 전에 중복을 거부한다.
+[모델 스키마](../schemas/isoflow-study.schema.json)의 `anchors`를 따라 양 끝에 서로 다른 배치 항목을 쓴다.
+중간 앵커에는 `item`, `tile`, `anchor` 중 하나만 둔다. 소수 좌표는 정수 타일로 옮기고 같은 뷰의 앵커를 참조할 때는 순환을 끊는다.

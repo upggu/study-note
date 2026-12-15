@@ -1,0 +1,16 @@
+{
+  "title": "도서 검색",
+  "description": "검색 서버가 도서 목록을 조회한다.",
+  "view": "overview",
+  "details": [
+    { "parentView": "overview", "target": "search", "view": "storage" }
+  ],
+  "notes": {
+    "storage": { "text": "도서 목록에서 제목과 저자를 읽는다.", "href": "/", "label": "학습 노트" }
+  },
+  "viewOptions": {
+    "overview": { "iconSize": 106 },
+    "storage": { "labels": { "catalog": "제목과 저자" } }
+  },
+  "minimap": { "mode": "auto", "position": "bottom-right" }
+}

@@ -90,6 +90,10 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
     zoom(Math.exp(-event.deltaY * unit * .002), { x: event.clientX, y: event.clientY });
   }, { signal, passive: false });
+  // Keep vertical pinches on the drawing even when pan-y allows native scrolling.
+  canvas.addEventListener('touchstart', event => {
+    if (event.touches.length === 2 && event.cancelable) event.preventDefault();
+  }, { signal, passive: false });
   canvas.addEventListener('pointerdown', event => {
     if (event.button || pointers.size >= 2) return;
     if (!pointers.size) dragging = false;
@@ -100,9 +104,8 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
     const prev = pointers.get(event.pointerId);
     if (!prev || (!dragging && Math.hypot(event.clientX-prev.x, event.clientY-prev.y) < 4)) return;
     dragging = true;
-    // At fit there is no vertical pan range. Let a touch drag reach the notes below.
-    if (mode === 'player' && fitting && pointers.size === 1 && event.pointerType === 'touch') {
-      window.scrollBy(0, prev.y - event.clientY);
+    // Native scrolling at fit can continue from the iframe to its parent.
+    if (event.pointerType === 'touch' && pointers.size === 1 && !canvas.hasAttribute('data-zoomed')) {
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       return;
     }

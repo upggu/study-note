@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Study diagram",
+  "type": "object",
+  "required": ["view"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "view": { "$ref": "#/definitions/text" },
+    "title": { "$ref": "#/definitions/text" },
+    "description": { "type": "string" },
+    "minimap": { "$ref": "#/definitions/minimap" },
+    "floor": { "$ref": "#/definitions/floor" },
+    "details": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["parentView", "target", "view"],
+        "additionalProperties": false,
+        "properties": {
+          "parentView": { "$ref": "#/definitions/text" },
+          "target": { "$ref": "#/definitions/text" },
+          "view": { "$ref": "#/definitions/text" }
+        }
+      }
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "$ref": "#/definitions/text" },
+          "href": { "$ref": "#/definitions/text" },
+          "label": { "$ref": "#/definitions/text" }
+        }
+      }
+    },
+    "viewOptions": { "type": "object", "additionalProperties": { "$ref": "#/definitions/options" } }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "textMap": { "type": "object", "additionalProperties": { "$ref": "#/definitions/text" } },
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "minimap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["auto", "always", "hidden"] },
+        "position": { "enum": ["bottom-right", "bottom-left", "top-right", "top-left"] }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "style": { "enum": ["auto", "grid", "platform", "hidden"] } }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "floor": { "$ref": "#/definitions/floor" },
+        "iconSize": { "$ref": "#/definitions/positive" },
+        "iconSizes": { "type": "object", "additionalProperties": { "$ref": "#/definitions/positive" } },
+        "badges": { "$ref": "#/definitions/textMap" },
+        "labels": { "$ref": "#/definitions/textMap" },
+        "labelColors": { "$ref": "#/definitions/textMap" },
+        "labelPositions": { "type": "object", "additionalProperties": { "enum": ["above", "below", "right"] } },
+        "buttonPositions": { "type": "object", "additionalProperties": { "enum": ["below", "left"] } },
+        "routeLabels": { "$ref": "#/definitions/textMap" },
+        "dashedLinks": { "type": "array", "items": { "$ref": "#/definitions/text" }, "uniqueItems": true },
+        "routeOffsets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": { "type": "number" }, "y": { "type": "number" },
+              "labelX": { "type": "number" }, "labelY": { "type": "number" }
+            }
+          }
+        },
+        "minWidth": { "$ref": "#/definitions/positive" },
+        "rowGap": { "type": "number", "minimum": 0 },
+        "textFont": { "$ref": "#/definitions/text" },
+        "projection": {
+          "type": "object",
+          "required": ["x", "y", "tileX"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number" }, "y": { "type": "number" },
+            "tileX": { "$ref": "#/definitions/positive" }, "tileY": { "$ref": "#/definitions/positive" },
+            "planeX": { "type": "number" }, "planeY": { "type": "number" },
+            "radius": { "$ref": "#/definitions/positive" }
+          }
+        }
+      }
+    }
+  }
+}

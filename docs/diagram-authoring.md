@@ -2,6 +2,15 @@
 
 새 주제는 `src/content/docs/<덱>/_lessons/` 아래에 JSON으로 작성한다. 빌드하면 `/diagram/<덱>/<이름>/`이 자동 생성된다. 단계별 설명과 재생은 [학습 자료 작성 가이드](lesson-authoring.md)를 따른다.
 
+## JSON만으로 시작하기
+
+1. 먼저 독자가 확인할 관계를 한 문장으로 적고, 아래 [도서 검색 파일](#파일-구성)을 복사한다. 독립 화면에는 MDX가 필요 없다.
+2. [모델 스키마](../schemas/isoflow-study.schema.json)로 각 배치를, [구조도 스키마](../schemas/diagram.schema.json)로 계층과 표시 설정을 확인한다. 편집기의 파일 패턴에 각각 `*.isoflow.json`, `*.diagram.json`을 연결한다.
+3. 항목을 바꾸면 모델의 `items`, 뷰의 배치, 앵커, 배지, 같은 뷰의 수업을 함께 확인한다. `npm run check`는 새 덱도 자동 수집한다. [완성 화면](http://localhost:4321/diagram/examples/library/)과 비교한다.
+
+빌드에서 Ajv가 같은 JSON Schema로 필수값과 자료형을 검사한다. Isoflow 파서는 편집기 모델과 참조를 확인한다.
+ID 중복, 타일 충돌, 계층 순환과 파일 사이 참조는 엔진에서 추가로 확인한다. 편집기에서 내보낸 모델의 부가 필드는 유지할 수 있다.
+
 ## 본문에서 시작하기
 
 간단한 관계, 순서도와 문서 안에서 읽을 흐름은 [D2](d2-authoring.md)를 쓴다.
@@ -13,20 +22,20 @@
 import DiagramPage from '../../../components/docs/DiagramPage.astro';
 import LessonPage from '../../../components/docs/LessonPage.astro';
 
-<DiagramPage deck="examples" scene="keycloak-sso" title="사내 SSO 구성도" />
+<DiagramPage deck="examples" scene="library-login" title="도서관 로그인 구성도" />
 
-<LessonPage deck="examples" scene="keycloak-sso" title="사내 SSO 로그인 7단계" />
+<LessonPage deck="examples" scene="library-login" title="도서관 로그인" />
 ```
 
 덱 폴더 이름과 파일의 장면 이름만 전달한다. 같은 장면을 여러 번 넣어도 각 iframe은 독립적으로 스크롤하고 확대한다.
-각 링크는 새 탭에서 `/diagram/examples/keycloak-sso/`와 `/playback/examples/keycloak-sso/`를 연다.
+각 링크는 새 탭에서 `/diagram/examples/library-login/`와 `/playback/examples/library-login/`를 연다.
 직접 렌더링하면 중첩 스크롤을 줄일 수 있지만 단계 해시와 스타일을 공유하므로 MDX에서는 iframe을 쓴다.
 덱별 장면은 [scenes.ts](../src/components/demos/iso-lesson/study-diagram/scenes.ts)가 수집한다.
 검증 자료는 [examples](../src/examples/_lessons/)에 두며 `examples`는 이 용도로 예약한 경로다.
 
 ## 파일 구성
 
-한 층만 보여 줄 때는 뷰가 하나인 `<이름>.isoflow.json`만 두면 된다. [상품 조회](../src/examples/_lessons/product-query.isoflow.json)와 [SSO](../src/examples/_lessons/keycloak-sso.isoflow.json)가 이 방식이다.
+한 층만 보여 줄 때는 뷰가 하나인 `<이름>.isoflow.json`만 두면 된다. [상품 조회](../src/examples/_lessons/product-query.isoflow.json)와 [도서관 로그인](../src/examples/_lessons/library-login.isoflow.json)이 이 방식이다.
 
 여러 층을 연결하거나 표시 옵션을 지정할 때는 아래 구조를 쓴다. 같은 이름의 단일 파일이 있어도 구조 화면은 `.diagram.json`을 우선한다.
 
@@ -236,12 +245,20 @@ src/content/docs/<덱>/_lessons/
 ## 확인하기
 
 1. Node.js 24 이상에서 `npm run check`로 테스트와 정적 빌드를 실행한다.
-2. `npm run dev` 후 `/diagram/<덱>/library/`에서 내부 보기, 접기, 확대, 드래그, 전체 보기를 확인한다. 일반 휠은 스크롤하고 Ctrl 또는 Command와 휠을 함께 쓰면 확대한다. 터치는 한 손가락으로 이동하고 두 손가락으로 확대한다.
+2. `npm run dev` 후 `/diagram/<덱>/library/`에서 내부 보기, 접기, 확대, 드래그, 전체 보기를 확인한다. 일반 휠은 스크롤하고 Ctrl 또는 Command와 휠을 함께 쓰면 확대한다. 전체 보기에서 한 손가락으로 문서를 스크롤한다. 두 손가락으로 확대하면 한 손가락으로 그림을 끌 수 있다.
 3. 미니맵을 클릭하거나 표시 영역을 드래그한다. 키보드는 방향키와 Home, End를 지원한다. 좁은 화면에서 라벨과 버튼도 확인한다.
 
-4. 배포 경로 처리도 바꿨다면 `npm run check:base`로 두 하위 경로를 검사한다. [브라우저 검사](verification.md#isoflow-화면)에서 예제와 SSO를 확인한다.
+4. 배포 경로 처리도 바꿨다면 `npm run check:base`로 두 하위 경로를 검사한다. [브라우저 검사](verification.md#isoflow-화면)에서 상품 조회와 도서관 로그인을 확인한다.
 
 ## 자주 막히는 지점
+
+오류의 덱과 장면으로 파일을 찾고 뷰 ID, 필드 경로, 문제의 값을 순서대로 대조한다.
+예를 들어 `books/library.diagram.json`의 `viewOptions.overview.badges`에서 없는 노드를 가리키면
+`library/overview.isoflow.json`의 `views[0].items`에서 키를, `icons`에서 값을 다시 찾는다.
+
+- 모델의 뷰·아이콘·색상·항목 ID는 각 목록에서 고유해야 한다. 배치·연결선·앵커 ID는 뷰마다 검사한다. 서로 다른 연결선의 앵커도 한 뷰 안에서는 이름을 달리한다.
+- 타일은 음수를 포함한 정수 좌표다. `projection`을 쓰면 유한한 `x`, `y`, 양수 `tileX`를 모두 적는다. `tileY`, `radius`, `minWidth`도 양수이고 `rowGap`은 0 이상이다.
+- 재생기는 `labelHeight`를 생략하면 아이콘 상단에서 30만큼 위에 이름을 놓는다. 직접 지정하면 그 값을 쓴다. 긴 이름은 줄이고 설명은 본문에 둔다.
 
 - `Expected a single view`가 뜨면 해당 층 파일에 뷰가 하나인지, 파일명과 ID가 일치하는지 확인한다.
 - `Unknown detail target`은 부모 뷰의 `items`에 없는 ID다. `Repeated or cyclic view`는 각 층에 이르는 경로를 하나씩만 두면 해결된다.

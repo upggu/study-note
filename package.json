@@ -23,6 +23,8 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.2",
     "@astrojs/starlight": "^0.42.6",
+    "@isoflow/isopacks": "^0.0.10",
+    "ajv": "^8.20.0",
     "astro": "^7.3.8",
     "isoflow": "^1.1.1",
     "parse-srcset": "^1.0.2",
@@ -34,8 +36,7 @@
     "starlight-sidebar-topics": "^0.9.0",
     "starlight-sidebar-topics-dropdown": "^0.7.0",
     "starlight-theme-dracula": "^0.1.1",
-    "yaml": "^2.9.0",
-    "@isoflow/isopacks": "^0.0.10"
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
     "parse5": "^8.0.1",

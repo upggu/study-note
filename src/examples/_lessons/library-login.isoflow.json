@@ -1,0 +1,44 @@
+{
+  "version": "1.1.1",
+  "title": "별빛도서관 로그인",
+  "icons": [
+    { "id": "laptop", "name": "laptop", "url": "/isopacks/laptop.svg", "isIsometric": true },
+    { "id": "server", "name": "server", "url": "/isopacks/server.svg", "isIsometric": true },
+    { "id": "storage", "name": "storage", "url": "/isopacks/storage.svg", "isIsometric": true }
+  ],
+  "colors": [
+    { "id": "web", "value": "#3163AE" },
+    { "id": "membership", "value": "#108475" }
+  ],
+  "items": [
+    { "id": "reader", "name": "독자 브라우저", "icon": "laptop" },
+    { "id": "portal", "name": "도서관 웹", "icon": "server" },
+    { "id": "registry", "name": "회원 시스템", "icon": "storage" }
+  ],
+  "views": [{
+    "id": "library-login",
+    "name": "도서관 로그인",
+    "items": [
+      { "id": "reader", "tile": { "x": 0, "y": 0 }, "labelHeight": 145 },
+      { "id": "portal", "tile": { "x": 0, "y": 5 }, "labelHeight": 145 },
+      { "id": "registry", "tile": { "x": 5, "y": 0 }, "labelHeight": 145 }
+    ],
+    "connectors": [
+      {
+        "id": "login", "description": "로그인", "color": "web", "width": 7,
+        "anchors": [
+          { "id": "reader-start", "ref": { "item": "reader" } },
+          { "id": "portal-end", "ref": { "item": "portal" } }
+        ]
+      },
+      {
+        "id": "verify", "description": "회원 확인", "color": "membership", "width": 7,
+        "anchors": [
+          { "id": "portal-start", "ref": { "item": "portal" } },
+          { "id": "verify-bend", "ref": { "tile": { "x": 5, "y": 5 } } },
+          { "id": "registry-end", "ref": { "item": "registry" } }
+        ]
+      }
+    ]
+  }]
+}

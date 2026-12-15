@@ -151,9 +151,9 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   .lesson { height: 100%; gap: .6rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "outline" "stage" "details"; }
   .stage { min-height: 0; }
   .map { flex: 1; min-height: 0; position: relative; margin: 0; }
-  [data-canvas] { position: absolute; inset: 0; overflow: hidden; display: grid; touch-action: none; user-select: none; cursor: zoom-in; }
+  [data-canvas] { position: absolute; inset: 0; overflow: hidden; display: grid; touch-action: pan-y; user-select: none; cursor: zoom-in; }
   [data-canvas] :global(svg), dialog .drawing :global(svg) { display: block; margin: auto; width: 100%; height: 100%; max-width: none; }
-  [data-canvas][data-zoomed] { cursor: grab; }
+  [data-canvas][data-zoomed] { touch-action: none; cursor: grab; }
   [data-canvas][data-zoomed]:active { cursor: grabbing; }
   .details { grid-area: details; min-height: 0; min-width: 0; display: grid; align-content: start; gap: .5rem; overflow: auto; }
   .notes, .perspectives { padding: .7rem .9rem; }

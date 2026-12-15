@@ -1,0 +1,67 @@
+{
+  "title": "별빛도서관은 로그인한 독자를 어떻게 기억할까?",
+  "view": "library-login",
+  "showAllNodes": true,
+  "perspectives": {
+    "reader": "아직 로그인하지 않았다.",
+    "portal": "누가 접속할지 모른다.",
+    "registry": "가입한 독자의 회원 정보를 관리한다."
+  },
+  "steps": [
+    {
+      "id": "roles", "title": "로그인 전 역할",
+      "presentation": "static",
+      "summary": "가상의 별빛도서관에서는 회원 시스템이 본인 확인을 맡는다. 도서관 웹은 확인이 끝나면 로그인 상태를 세션에 기록한다.",
+      "addressExamples": [{ "label": "도서관 웹", "url": "https://library.example/login" }],
+      "events": [
+        {
+          "type": "focus", "target": "portal", "speech": "로그인을 맡아요.",
+          "questions": { "portal": "본인 확인은 어디에 요청할까?" },
+          "knowledge": { "portal": "회원 시스템에 확인을 요청한다." }
+        },
+        {
+          "type": "focus", "target": "registry", "speech": "회원을 확인해요.",
+          "questions": { "registry": "무엇을 확인할까?" },
+          "knowledge": { "registry": "제출한 정보가 가입한 회원의 정보와 맞는지 확인한다." }
+        }
+      ]
+    },
+    {
+      "id": "submit", "title": "로그인 요청",
+      "summary": "독자가 대출 내역을 보려고 로그인한다. 도서관 웹은 입력한 정보만으로 독자를 확정할 수 없다.",
+      "events": [{
+        "type": "transfer", "link": "login", "label": "로그인 정보",
+        "speech": "내 대출 내역을 보고 싶어요.",
+        "questions": { "portal": "독자를 확인했을까?" },
+        "knowledge": { "portal": "로그인 정보를 받았다. 아직 확인 전이다.", "reader": "로그인 결과를 기다린다." }
+      }]
+    },
+    {
+      "id": "verify", "title": "회원 확인 왕복",
+      "summary": "도서관 웹이 회원 시스템에 확인을 요청한다. 이 예에서는 확인에 성공해 회원 번호를 받는다.",
+      "events": [
+        {
+          "type": "transfer", "link": "verify", "label": "본인 확인 요청",
+          "questions": { "registry": "어느 회원의 정보와 맞을까?" },
+          "knowledge": { "registry": "제출한 정보가 가입한 회원의 정보와 일치한다." }
+        },
+        {
+          "id": "verified", "type": "transfer", "link": "verify", "direction": "reverse",
+          "label": "확인된 회원 번호",
+          "questions": { "portal": "누구의 로그인인가?" },
+          "knowledge": { "portal": "확인된 회원 번호를 받았다. 이 번호로 세션을 만든다." }
+        }
+      ]
+    },
+    {
+      "id": "session", "title": "로그인 상태 유지",
+      "summary": "도서관 웹은 세션에 회원 번호를 저장하고 브라우저에 세션 쿠키를 보낸다. 다음 대출 내역 요청에서 쿠키로 세션을 찾을 수 있다.",
+      "events": [{
+        "type": "transfer", "link": "login", "direction": "reverse", "label": "세션 쿠키",
+        "arrival": "브라우저가 세션 쿠키를 저장했다.",
+        "questions": { "reader": "다음 요청에는 무엇을 보낼까?", "portal": "회원 번호는 어디에 있을까?" },
+        "knowledge": { "reader": "대출 내역을 요청할 때 세션 쿠키를 함께 보낸다.", "portal": "회원 번호를 세션에 기록했다." }
+      }]
+    }
+  ]
+}

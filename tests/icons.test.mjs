@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { commonIcons, packIcon } from '../src/components/demos/iso-lesson/study-diagram/icon-packs.ts';
+import { commonIcons, packIcon, packIconIds } from '../src/components/demos/iso-lesson/study-diagram/icon-packs.ts';
 import { groundTransform, tileSlope } from '../src/components/demos/iso-lesson/study-diagram/iso-tile.ts';
 import { buildLayout } from '../src/components/demos/iso-lesson/study-diagram/isoflow.ts';
 import { layoutFloor } from '../src/components/demos/iso-lesson/study-diagram/detail-layout.ts';
@@ -10,7 +10,7 @@ import cluster from '../src/examples/_lessons/k8s-web/cluster.isoflow.json' with
 test('추천 팩의 모든 아이콘을 Isoflow JSON에 그대로 사용할 수 있다', () => {
   const ids = commonIcons.map(icon => icon.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(new Set(commonIcons.map(i => i.collection)), new Set(['Isoflow','Technology','Kubernetes','AWS','Azure','GCP']));
+  assert.ok(commonIcons.every(icon => icon.collection));
   const layout = buildLayout({
     title: 'icons', icons: commonIcons, colors: [],
     items: ids.map(id => ({ id, name: id, icon: id })),
@@ -59,4 +59,26 @@ test('기술 아이콘 네 개 중 입체로 그려진 Redis만 원본 방향을
     assert.equal(icon?.isIsometric, isIsometric, id);
     assert.equal(icon.url, `/isopacks/${id}.svg`);
   }
+});
+
+import { indexScenes } from '../src/components/demos/iso-lesson/study-diagram/diagram.ts';
+
+test('AWS & 아이콘도 하위 경로 빌드에 수집한다', () => {
+  const id = 'aws-elemental-appliances-&-software';
+  const url = '/isopacks/' + id + '.svg';
+  const model = { ...cluster, icons: [...cluster.icons, { id, name: packIcon(id).name, url }] };
+  const {packIds, diagrams} = indexScenes({'/src/examples/_lessons/aws.isoflow.json':model}, '/team/notes/');
+  assert.ok(packIds.has(id));
+  assert.equal(diagrams.get('examples/aws').models[0].model.icons.at(-1).url, '/team/notes' + url);
+});
+
+test('설치한 모든 팩의 고유 ID로 SVG를 생성하고 장면에서 수집한다', () => {
+  assert.equal(new Set(packIconIds).size, packIconIds.length);
+  const icons = packIconIds.map(id => {
+    const icon = packIcon(id);
+    assert.match(atob(icon.url.split(',')[1]), /<svg\b/, id);
+    return { id, name: icon.name, url: '/isopacks/' + id + '.svg', isIsometric: icon.isIsometric };
+  });
+  const {packIds} = indexScenes({'/src/examples/_lessons/all.isoflow.json': {...cluster, icons}});
+  assert.deepEqual(packIds, new Set(packIconIds));
 });

@@ -1,0 +1,12 @@
+{
+  "title": "검색 요청과 응답",
+  "view": "overview",
+  "steps": [{
+    "id": "search",
+    "title": "도서 검색",
+    "events": [
+      { "type": "transfer", "link": "lookup", "label": "검색어" },
+      { "type": "transfer", "link": "lookup", "direction": "reverse", "label": "도서 목록" }
+    ]
+  }]
+}

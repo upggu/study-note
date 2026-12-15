@@ -127,5 +127,10 @@ grep -rho '<del>[^<]*</del>' dist --include=index.html | sort -u
 STUDY_URL=http://localhost:4321/ npm run test:browser
 ```
 
-주소 끝에 슬래시를 붙이고 하위 경로까지 포함한다. 비교 화면의 SSO 재생기 삽입과 해시 이동, 상품 조회 왕복과 일시정지,
-Kubernetes 계층과 미니맵, 아이콘 선택·복사와 편집기를 확인한다. HTTP에서는 클립보드 대체 경로를 사용한다.
+주소 끝에 슬래시를 붙이고 하위 경로까지 포함한다. [도서 검색](http://localhost:4321/playback/examples/library/)은
+가이드 JSON과 같은 파일로 렌더링한다. Node 검사는 가이드 코드 블록과 실제 파일, 모든 팩의 SVG와 잘못된 장면을 확인한다.
+`npm run check`의 빌드 단계에서 모든 덱의 장면을 수집한다. 신규 장면은 덱 이름과 장면 이름이 포함된 오류부터 해결한다.
+
+Chrome 검사는 도서관 로그인 정적 단계와 질문, 상품 조회 왕복과 일시정지, Kubernetes 계층과 미니맵,
+이름표와 SVG 경계, 아이콘 복사와 편집기를 확인한다. 일반 HTTP에서는 Clipboard API가 없는 경우와 수동 선택까지 확인한다.
+390×844에서 실제 터치 입력으로 구조도와 재생기의 독립 화면 및 iframe 위아래 끝, 확대와 이동을 확인한다.

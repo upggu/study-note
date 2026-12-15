@@ -1,0 +1,26 @@
+{
+  "title": "도서 검색",
+  "icons": [
+    { "id": "server", "name": "server", "url": "/isopacks/server.svg", "isIsometric": true },
+    { "id": "laptop", "name": "laptop", "url": "/isopacks/laptop.svg", "isIsometric": true }
+  ],
+  "colors": [{ "id": "request", "value": "#285FF1" }],
+  "items": [
+    { "id": "reader", "name": "독자", "icon": "laptop" },
+    { "id": "search", "name": "검색 서버", "icon": "server" }
+  ],
+  "views": [{
+    "id": "overview", "name": "도서 검색",
+    "items": [
+      { "id": "reader", "tile": { "x": -2, "y": 2 } },
+      { "id": "search", "tile": { "x": 2, "y": -2 } }
+    ],
+    "connectors": [{
+      "id": "lookup", "description": "검색 요청", "color": "request",
+      "anchors": [
+        { "id": "start", "ref": { "item": "reader" } },
+        { "id": "end", "ref": { "item": "search" } }
+      ]
+    }]
+  }]
+}

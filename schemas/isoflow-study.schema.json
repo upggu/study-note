@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Isoflow study model",
+  "description": "Study renderer fields. Isoflow editor metadata is allowed. The build also checks references and ID uniqueness within their scopes.",
+  "type": "object",
+  "required": ["title", "icons", "colors", "items", "views"],
+  "properties": {
+    "title": { "type": "string" },
+    "icons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "url"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "name": { "type": "string" },
+          "url": { "type": "string", "pattern": "\\S" },
+          "collection": { "type": "string" },
+          "isIsometric": { "type": "boolean" }
+        }
+      }
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "value"],
+        "properties": { "id": { "$ref": "#/definitions/id" }, "value": { "type": "string" } }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "icon"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "name": { "type": "string" },
+          "icon": { "$ref": "#/definitions/id" }
+        }
+      }
+    },
+    "views": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/view" } }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "\\S" },
+    "tile": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": { "x": { "type": "integer" }, "y": { "type": "integer" } }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "name", "items"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "tile"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id" },
+              "tile": { "$ref": "#/definitions/tile" },
+              "labelHeight": { "type": "number" }
+            }
+          }
+        },
+        "connectors": { "type": "array", "items": { "$ref": "#/definitions/connector" } }
+      }
+    },
+    "connector": {
+      "type": "object",
+      "required": ["id", "anchors"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "description": { "type": "string" },
+        "color": { "$ref": "#/definitions/id" },
+        "style": { "enum": ["SOLID", "DASHED", "DOTTED"] },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "anchors": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/anchor" } }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["id", "ref"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "ref": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "item": { "$ref": "#/definitions/id" },
+            "anchor": { "$ref": "#/definitions/id" },
+            "tile": { "$ref": "#/definitions/tile" }
+          }
+        }
+      }
+    }
+  }
+}

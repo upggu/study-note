@@ -3,26 +3,40 @@ import { groundTransform, tileX, tileY } from './study-diagram/iso-tile';
 import IsoFloor from './study-diagram/IsoFloor.astro';
 import './study.css';
 import StudyPlayer from './StudyPlayer.astro';
-import { buildLayout, pathData, dashArray } from './study-diagram/isoflow';
+import { playbackLayout, pathData, dashArray } from './study-diagram/isoflow';
 import { compileLesson, type Lesson } from './study-diagram/lesson';
 
 interface Props { model: unknown; lesson: Lesson; playerId: string }
 const { model, lesson, playerId } = Astro.props;
-const layout = buildLayout(model, lesson.view);
-// Leave room for the projected tile and guide when a flat icon has no label offset.
-for (const node of layout.nodes) {
-  if (!node.isIsometric) node.labelHeight = Math.max(node.labelHeight, tileY + 30);
-}
+const layout = playbackLayout(model, lesson.view);
 const { steps, lessonSteps, initialStep, perspectiveNames } = compileLesson(lesson, layout);
 const initial = steps.find(step => step.id === initialStep)!;
 const points = layout.routes.flatMap(r => r.points);
 const xs = [...points.map(p => p.x), ...layout.nodes.map(n => n.point.x)];
-const ys = [...points.map(p => p.y), ...layout.nodes.flatMap(n => [n.point.y, n.point.y - n.labelHeight])];
-const left = Math.min(...xs) - 83, top = Math.min(...ys) - 43;
+const ys = [...points.map(p => p.y), ...layout.nodes.flatMap(n => [n.point.y, n.point.y - n.labelHeight, n.point.y - (n.isIsometric ? 104 : tileY)])];
+const minX = Math.min(...xs), maxX = Math.max(...xs);
+const top = Math.min(...ys) - 43;
+// On small screens the outer labels grow inward. Reserve both that span
+// and the centered desktop text, including for a single column of nodes.
+function edge(x: number) {
+  if (minX === maxX) return;
+  if (x - minX < 17) return 'left';
+  if (maxX - x < 17) return 'right';
+}
+let left = minX - 83, right = maxX + 83;
+for (const { point: { x }, name } of layout.nodes) {
+  const em = Array.from(name).reduce((width, char) =>
+    width + (/\s/.test(char) ? .35 : /[a-z0-9]/.test(char) ? .7 : 1), 0);
+  const desktop = em * 23 / 2;
+  const mobile = em * 38;
+  const start = edge(x) === 'left' ? -55 : edge(x) === 'right' ? 55 - mobile : -mobile / 2;
+  left = Math.min(left, x - desktop - 6, x + start - 6);
+  right = Math.max(right, x + desktop + 6, x + start + mobile + 6);
+}
 // Reserve space above the icon for its entrance without moving the camera between steps.
 const revealTargets = new Set(steps.filter(step => step.type === 'reveal').map(step => step.target));
 const stageTop = Math.min(top, ...layout.nodes.filter(node => revealTargets.has(node.id)).map(node => node.point.y - 208));
-const bounds = [left, stageTop, Math.max(...xs) + 83 - left, Math.max(...ys) + 72 - stageTop];
+const bounds = [left, stageTop, right - left, Math.max(...ys) + 72 - stageTop];
 // Place speech on the side of the speaking node with more room inside the map.
 function speechBox(speaker: string) {
   const { x, y } = layout.nodes.find(node => node.id === speaker)!.point;
@@ -81,7 +95,7 @@ function speechBox(speaker: string) {
               : <image href={node.url} x={-tileX} y={-tileX} width={tileX * 2} height={tileX * 2} transform={groundTransform} />}
           </g>
           <text class="receipt" data-receipt visibility="hidden" y="61">수신</text>
-          <text class="node-label" data-edge={node.point.x - left < 100 ? 'left' : left + bounds[2] - node.point.x < 100 ? 'right' : undefined} y={-node.labelHeight}>{node.name}</text>
+          <text class="node-label" data-edge={edge(node.point.x)} y={-node.labelHeight}>{node.name}</text>
         </g>)}
         {steps.map(step => {
           const speaker = step.sender || step.target;

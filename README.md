@@ -22,7 +22,7 @@ D2 준비 스크립트는 macOS와 Linux의 arm64/x64를 지원한다. Windows�
 [아이콘 모음](http://localhost:4321/icons/)에서 SVG를 고르고 [편집기](http://localhost:4321/isoflow/)에서 배치를 확인할 수 있다.
 
 예제는 `src/examples/_lessons/`에 있다. [Kubernetes 계층 탐색](http://localhost:4321/diagram/examples/k8s-web/),
-[상품 조회](http://localhost:4321/playback/examples/product-query/), [가상 기업의 SSO](http://localhost:4321/playback/examples/keycloak-sso/)를 열어 본다.
+[상품 조회](http://localhost:4321/playback/examples/product-query/), [가상 도서관 로그인](http://localhost:4321/playback/examples/library-login/)를 열어 본다.
 [비교 화면](http://localhost:4321/compare/)에서 연결선과 여러 화면을 함께 삽입한 결과를 확인한다.
 
 ## 포함된 덱

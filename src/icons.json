@@ -39,6 +39,7 @@
   "k8s-pv": "PersistentVolume",
   "k8s-pvc": "볼륨 요청 · PVC",
   "aws-ec2": "EC2 · 가상 서버",
+  "aws-elemental-appliances-&-software": "Elemental Appliances & Software",
   "aws-simple-storage-service": "S3 · 객체 스토리지",
   "aws-rds": "RDS · 데이터베이스",
   "aws-lambda": "Lambda",

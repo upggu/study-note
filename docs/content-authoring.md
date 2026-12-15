@@ -361,6 +361,11 @@ props는 `src/components/docs/DeckMap.astro` 머리 주석에 있다.
 
 ## Isoflow 구조도와 재생기
 
+독립 화면만 필요하면 덱의 `_lessons/`에 JSON을 추가한다. [모델](../schemas/isoflow-study.schema.json),
+[구조도](../schemas/diagram.schema.json), [수업](../schemas/lesson.schema.json) 스키마와
+[공개 예제](../src/examples/_lessons/)를 먼저 읽는다. 배치 한 개로 구조도와 수업을 함께 만들 수 있다.
+본문을 추가할 때만 MDX와 덱 사이드바 등록을 진행한다.
+
 정적인 관계와 순서는 [D2](d2-authoring.md), 아이콘 배치와 내부 계층 탐색은 [DiagramPage](diagram-authoring.md),
 요청과 응답의 이동 및 참여자 상태 변화는 [LessonPage](lesson-authoring.md)가 적합하다.
 같은 덱의 `_lessons/<장면>.isoflow.json`으로 구조도와 재생기를 함께 만들 수 있다.
