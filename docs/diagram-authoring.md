@@ -27,7 +27,9 @@ import LessonPage from '../../../components/docs/LessonPage.astro';
 <LessonPage deck="examples" scene="library-login" title="도서관 로그인" />
 ```
 
-덱 폴더 이름과 파일의 장면 이름만 전달한다. 같은 장면을 여러 번 넣어도 각 iframe은 독립적으로 스크롤하고 확대한다.
+같은 장면을 여러 번 넣어도 각 iframe의 단계와 배율은 독립적이다.
+`<LessonPage>`와 `<DiagramPage>`는 단계를 바꾸거나 층을 펼치고 접을 때, 화면 폭이 바뀔 때 iframe 높이를 내용에 맞춘다.
+본문과 독립 화면 모두 페이지 스크롤로 그림과 설명을 끝까지 읽을 수 있다. 확대하면 그림을 끌어 이동할 수 있다.
 각 링크는 새 탭에서 `/diagram/examples/library-login/`와 `/playback/examples/library-login/`를 연다.
 직접 렌더링하면 중첩 스크롤을 줄일 수 있지만 단계 해시와 스타일을 공유하므로 MDX에서는 iframe을 쓴다.
 덱별 장면은 [scenes.ts](../src/components/demos/iso-lesson/study-diagram/scenes.ts)가 수집한다.

@@ -148,14 +148,13 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   .notes b { display: block; color: #00665d; }
   .notes p { line-height: 1.55; min-height: 3.1em; }
   .notes [data-arrival][aria-hidden=true] { visibility: hidden; }
-  .lesson { height: 100%; gap: .6rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "outline" "stage" "details"; }
-  .stage { min-height: 0; }
-  .map { flex: 1; min-height: 0; position: relative; margin: 0; }
+  .lesson { gap: .6rem; grid-template-rows: auto 1fr auto; grid-template-areas: "outline" "stage" "details"; }
+  .map { flex: 1; min-height: clamp(20rem, 34vw, 28rem); position: relative; margin: 0; }
   [data-canvas] { position: absolute; inset: 0; overflow: hidden; display: grid; touch-action: pan-y; user-select: none; cursor: zoom-in; }
   [data-canvas] :global(svg), dialog .drawing :global(svg) { display: block; margin: auto; width: 100%; height: 100%; max-width: none; }
   [data-canvas][data-zoomed] { touch-action: none; cursor: grab; }
   [data-canvas][data-zoomed]:active { cursor: grabbing; }
-  .details { grid-area: details; min-height: 0; min-width: 0; display: grid; align-content: start; gap: .5rem; overflow: auto; }
+  .details { grid-area: details; min-width: 0; overflow-wrap: anywhere; }
   .notes, .perspectives { padding: .7rem .9rem; }
   .notes p { min-height: 0; margin-bottom: 0; }
   .perspectives { border: 1px solid #abcac1; border-radius: .75rem; background: #f3f8f5; }
@@ -170,7 +169,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   .transfers { padding-inline-start: 1.5rem; margin-bottom: .35rem; }
   .transfers li + li { margin-top: .6rem; }
   .transfers span { display: block; }
-  .stage .perspectives { flex: none; max-height: 34%; overflow: auto; margin: .4rem; font-size: .88rem; line-height: 1.4; background: var(--sl-color-bg); }
+  .stage .perspectives { flex: none; overflow-wrap: anywhere; margin: .4rem; font-size: .88rem; line-height: 1.4; background: var(--sl-color-bg); }
   .stage .perspectives dl { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
   .perspectives dl { display: grid; gap: .55rem; margin: 0; }
   .perspectives dt { color: #00665d; font-size: .84rem; font-weight: 700; }
@@ -180,11 +179,7 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
     .lesson[data-perspectives] [data-completed] [data-message] { display: none; }
   }
   .lesson[data-perspectives] .notes section:not([hidden]) + section:not([hidden]) { border: 0; padding: 0; margin: 0; }
-  .details { max-height: 25dvh; }
   @container (min-width: 42rem) {
-    .stage { min-height: max(390px, 100dvh - 16rem); }
-    .lesson[data-perspectives] .stage { min-height: max(460px, 100dvh - 11rem); }
-    .details { max-height: none; }
     .notes { padding: .55rem 1rem; }
     .notes h2 { font-size: 1.05rem; margin-bottom: .2rem; }
     .notes p, .transfers { font-size: .94rem; line-height: 1.45; }
@@ -196,10 +191,8 @@ function numberedTitle(step: Pick<PlaybackStep, 'ordinal' | 'title'>) {
   }
   @container (max-width: 41.99rem) {
     /* Keep a legible canvas even in an embedded lesson with a long first step. */
-    .lesson { height: auto; grid-template-rows: auto auto auto; }
     .map { min-height: clamp(16rem, 85vw, 21rem); }
-    .stage .perspectives { max-height: 10rem; }
-    .details { max-height: none; font-size: .88rem; line-height: 1.38; }
+    .details { font-size: .88rem; line-height: 1.38; }
     .stage .perspectives dl { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
     .outline .step-item { min-height: 1.6rem; }
     .outline .step-item span:last-child { display: none; }

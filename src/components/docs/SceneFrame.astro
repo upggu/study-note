@@ -8,8 +8,25 @@ const url = withBase(`/${mode}/${deck}/${scene}/`, import.meta.env.BASE_URL);
 ---
 <div class="lesson-page" data-pagefind-ignore>
   <a href={url} aria-label={title + " 독립 화면으로 열기"} target="_blank" rel="noopener">독립 화면으로 열기</a>
-  <iframe loading="lazy" src={url} title={title}></iframe>
+  <iframe loading="lazy" src={url} title={title} data-scene-frame></iframe>
 </div>
+<script>
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>('iframe[data-scene-frame]')) {
+    // 문서 전체 높이에는 iframe 자체의 높이가 포함된다. main을 재야 단계를 바꾸거나 층을 접을 때도 줄어든다.
+    const resize = new ResizeObserver(([entry]) => {
+      frame.style.height = Math.ceil(entry.borderBoxSize[0].blockSize) + 'px';
+    });
+    function attach() {
+      resize.disconnect();
+      const main = frame.contentDocument?.querySelector('main');
+      if (!main) return;
+      main.setAttribute('data-embedded', '');
+      resize.observe(main, { box: 'border-box' });
+    }
+    frame.addEventListener('load', attach);
+    if (frame.contentDocument?.readyState === 'complete') attach();
+  }
+</script>
 <style>
   :global(main:has(.lesson-page)) { --sl-content-width: 100%; }
   iframe { display: block; width: 100%; height: max(32rem, 80dvh); border: 0; }

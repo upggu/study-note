@@ -115,7 +115,8 @@ function speechBox(speaker: string) {
 </html>
 <style>
   main { width: 100%; min-height: 100dvh; margin: 0 auto; padding-block: .75rem; display: flex; flex-direction: column; gap: .5rem; }
-  main > :global(study-diagram) { flex: 1; min-height: 0; margin: 0; }
+  main[data-embedded] { min-height: 0; }
+  main > :global(study-diagram) { display: grid; flex: 1 0 auto; margin: 0; }
   h1 { font-size: clamp(1.15rem, 2.4vw, 1.75rem); }
   [data-connection]:not([data-active]) path[id] { stroke: #a6b9b7; }
   [data-focused] [data-halo] { opacity: .58; }

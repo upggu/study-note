@@ -7,6 +7,21 @@ import { playback } from './playback.js';
 
 const visibleViews = root => root.locator('[data-view][aria-hidden=false]').evaluateAll(nodes => nodes.map(n => n.dataset.view));
 
+async function assertSceneFits(root) {
+  const sizes = await root.locator('main').evaluate(async main => {
+    // 단계나 층을 바꾼 뒤 ResizeObserver가 iframe 높이를 반영할 때까지 기다린다.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const embedded = window !== window.top;
+    const panels = [...main.querySelectorAll('.perspectives, .details, layered-diagram [data-canvas]')];
+    if (embedded) panels.push(document.documentElement);
+    return {
+      gap: embedded ? innerHeight - Math.ceil(main.getBoundingClientRect().height) : 0,
+      overflow: panels.filter(el => el.scrollHeight > el.clientHeight).map(el => el.className || el.tagName)
+    };
+  });
+  assert.deepEqual(sizes, { gap: 0, overflow: [] }, '그림과 설명에 별도 세로 스크롤이 없어야 한다');
+}
+
 async function libraryLogin(page, dark) {
   await page.goto('compare/#library-login');
   const frame = page.locator('#lesson iframe');
@@ -23,8 +38,10 @@ async function libraryLogin(page, dark) {
   assert.equal(await lesson.locator('html').evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches), dark);
   assert.ok((await lesson.locator('[data-canvas]').boundingBox()).height > 210);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await assertSceneFits(lesson);
   await lesson.locator('[data-select="submit"]').click();
   await lesson.locator('[data-packet][visibility="visible"]').first().waitFor();
+  await assertSceneFits(lesson);
   await lesson.locator('[data-map-zoom]').click();
   await lesson.locator('.minimap').waitFor();
   await lesson.locator('[data-map-zoom]').click();
@@ -32,6 +49,7 @@ async function libraryLogin(page, dark) {
   assert.ok(!await page.evaluate(() => performance.getEntriesByType('resource').some(r => r.name.includes('isoflow.astro'))));
   await page.goto(path + '#library-login-playback-verify');
   await page.locator('[data-select=verify][aria-current=step]').waitFor();
+  await assertSceneFits(page);
   await page.locator('[data-select=session]').click();
   await page.locator('[data-node=reader] [data-receipt][visibility=visible]').waitFor();
   assert.match(await page.locator('[data-knowledge=reader]').innerText(), /세션 쿠키/);
@@ -45,6 +63,7 @@ async function layers(page) {
   await page.locator('[data-view=control-inside] [role=button]').click();
   assert.deepEqual(await visibleViews(page), ['cluster','control-inside','manager-inside']);
   await page.locator('[data-note=manager-inside]').waitFor();
+  await assertSceneFits(page);
   assert.equal(await page.locator('[data-view=cluster] [data-connector]').first().evaluate(n => getComputedStyle(n).opacity), '0.45');
   await page.locator('[data-view=cluster] [role=button]').last().press('Space');
   assert.deepEqual(await visibleViews(page), ['cluster','worker-inside']);
@@ -108,9 +127,13 @@ async function tools(page) {
   const first = frames.first().contentFrame(), second = frames.last().contentFrame();
   await second.locator('[data-canvas]').waitFor();
   const width = (await second.locator('[data-drawing]').boundingBox()).width;
+  await assertSceneFits(first);
   await first.locator('[data-in]').click();
   await first.locator('[role=button]').first().click();
   assert.equal((await visibleViews(first)).length, 2);
+  await assertSceneFits(first);
+  await first.locator('[aria-expanded=true]').first().click();
+  await assertSceneFits(first);
   assert.deepEqual(await visibleViews(second), ['cluster']);
   assert.equal((await second.locator('[data-drawing]').boundingBox()).width, width);
   await page.goto('isoflow/');

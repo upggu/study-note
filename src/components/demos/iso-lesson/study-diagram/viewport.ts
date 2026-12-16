@@ -2,16 +2,23 @@ import { mapWidth } from './detail-layout';
 import { visibleRegion } from './minimap';
 
 type Point = { x: number; y: number };
-export function screenBounds() {
+function screenBounds(frame: Element | null) {
+  // 본문에 펼친 구조도는 바깥 문서가 세로로 이동한다. 화면 경계는 그림과 같은 iframe 좌표로 바꾼다.
+  const owner = frame ? window.parent : window;
+  const viewport = owner.visualViewport;
+  const rect = frame?.getBoundingClientRect();
   return {
-    left: visualViewport?.offsetLeft ?? 0, top: visualViewport?.offsetTop ?? 0,
-    width: visualViewport?.width ?? innerWidth, height: visualViewport?.height ?? innerHeight
+    left: (viewport?.offsetLeft ?? 0) - (rect?.left ?? 0),
+    top: (viewport?.offsetTop ?? 0) - (rect?.top ?? 0),
+    width: viewport?.width ?? owner.innerWidth, height: viewport?.height ?? owner.innerHeight
   };
 }
 
 // The SVG keeps its scene coordinates. All camera operations use client pixels.
 export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 'page' | 'container' | 'player' = 'player') {
   const page = mode === 'page';
+  const frame = page && window.frameElement?.hasAttribute('data-scene-frame') ? window.frameElement : null;
+  const scrollWindow = frame ? window.parent : window;
   const svg = canvas.querySelector('svg')!;
   const box = svg.viewBox.baseVal;
   const options = { signal };
@@ -23,7 +30,7 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
 
   function screen() {
     const rect = canvas.getBoundingClientRect();
-    const browser = screenBounds();
+    const browser = screenBounds(frame);
     const left = Math.max(rect.left, browser.left);
     const top = page ? browser.top : Math.max(rect.top, browser.top);
     return {
@@ -35,12 +42,12 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
 
   function move(left: number, top: number) {
     canvas.scrollBy({ left, top: page ? 0 : top, behavior: 'instant' });
-    if (page && top) window.scrollBy({ top, behavior: 'instant' });
+    if (page && top) scrollWindow.scrollBy({ top, behavior: 'instant' });
   }
 
   function render() {
     const width = canvas.clientWidth;
-    const height = page ? screenBounds().height : canvas.clientHeight;
+    const height = page ? screenBounds(frame).height : canvas.clientHeight;
     if (!width || !height) return;
     const fitScale = Math.min(width / box.width, height / box.height);
     const base = mode === 'player' ? fitScale : width / mapWidth;
@@ -130,7 +137,7 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
   }, options);
   const observer = new ResizeObserver(render);
   observer.observe(canvas);
-  window.addEventListener('resize', render, options);
+  scrollWindow.addEventListener('resize', render, options);
   signal.addEventListener('abort', () => {
     observer.disconnect();
     svg.style.removeProperty('width');
@@ -138,6 +145,6 @@ export function connectViewport(canvas: HTMLElement, signal: AbortSignal, mode: 
     canvas.removeAttribute('data-zoomed');
   });
   render();
-  return { svg, canvas, move, screen, zoom, fit, render, get scale() { return scale; } };
+  return { svg, canvas, scrollWindow, move, screen, zoom, fit, render, get scale() { return scale; } };
 }
 export type Viewport = ReturnType<typeof connectViewport>;

@@ -10,7 +10,7 @@ export function connectMinimap(host: HTMLElement, viewport: Viewport, signal: Ab
   const preview = panel.querySelector<HTMLElement>('.preview')!;
   const thumbnail = preview.querySelector('svg')!;
   const frame = preview.querySelector<HTMLElement>('.viewport')!;
-  const { svg, canvas } = viewport;
+  const { svg, canvas, scrollWindow } = viewport;
   let grab: { id: number; top: number; x: number; y: number } | undefined;
 
   function update() {
@@ -74,7 +74,7 @@ export function connectMinimap(host: HTMLElement, viewport: Viewport, signal: Ab
   observer.observe(canvas);
   signal.addEventListener('abort', () => { observer.disconnect(); cancelAnimationFrame(pending); });
   canvas.addEventListener('viewportchange', schedule, { signal });
-  for (const source of [window, visualViewport, canvas]) {
+  for (const source of [scrollWindow, scrollWindow.visualViewport, canvas]) {
     source?.addEventListener('scroll', schedule, { signal, passive: true });
     source?.addEventListener('resize', schedule, { signal });
   }
